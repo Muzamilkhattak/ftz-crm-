@@ -1,0 +1,223 @@
+'use server';
+
+import { db } from '@/server/db';
+import { type Actor } from '@/server/permissions';
+import { requireUser } from '@/server/require-user';
+import { notifyTaskAssigned, notifyTaskSubmitted, notifyTaskApproved, notifyTaskRejected } from '@/server/tasks/notifications';
+
+export async function updateTaskStatus(taskId: string, newStatus: string) {
+  const { user } = await requireUser();
+
+  const task = await db.task.findUniqueOrThrow({
+    where: { id: taskId },
+    include: {
+      assignee: true,
+      reviewer: true,
+    },
+  });
+
+  // Check permissions
+  const isCeoOrManager = user.role === 'ceo' || user.role === 'manager';
+  const isAssignee = task.assigneeId === user.id;
+  const isReviewer = task.reviewerId === user.id;
+
+  if (!isCeoOrManager && !isAssignee && !isReviewer) {
+    throw new Error('Not authorized to update this task');
+  }
+
+  // Validate status transitions based on role
+  if (isCeoOrManager) {
+    // CEO/Manager can change to any status
+    const validStatuses = [
+      'DRAFT',
+      'ASSIGNED',
+      'IN_PROGRESS',
+      'IN_REVIEW',
+      'CHANGES_REQUESTED',
+      'APPROVED',
+      'LOCKED',
+      'CANCELLED',
+    ];
+    if (!validStatuses.includes(newStatus)) {
+      throw new Error(`Invalid status: ${newStatus}`);
+    }
+  } else {
+    // Regular members follow strict transitions
+    const validTransitions: Record<string, string[]> = {
+      ASSIGNED: ['IN_PROGRESS', 'DRAFT'],
+      IN_PROGRESS: ['IN_REVIEW', 'ASSIGNED'],
+      IN_REVIEW: ['APPROVED', 'CHANGES_REQUESTED'],
+      CHANGES_REQUESTED: ['IN_REVIEW', 'ASSIGNED'],
+    };
+
+    if (!validTransitions[task.status]?.includes(newStatus)) {
+      throw new Error(`Cannot transition from ${task.status} to ${newStatus}`);
+    }
+  }
+
+  const updated = await db.task.update({
+    where: { id: taskId },
+    data: {
+      status: newStatus as any,
+      submittedAt: newStatus === 'IN_REVIEW' ? new Date() : task.submittedAt,
+      approvedAt: newStatus === 'APPROVED' ? new Date() : task.approvedAt,
+      version: { increment: 1 },
+    },
+    include: {
+      assignee: true,
+      reviewer: true,
+    },
+  });
+
+  // Create event log
+  await db.taskEvent.create({
+    data: {
+      taskId,
+      actorId: user.id,
+      action: `STATUS_CHANGED_TO_${newStatus}`,
+      fromValue: task.status,
+      toValue: newStatus,
+      reason: isCeoOrManager ? 'Changed by management' : undefined,
+    },
+  });
+
+  // Send notifications
+  if (newStatus === 'IN_REVIEW' && updated.reviewer) {
+    await notifyTaskSubmitted(task, updated.reviewer);
+  } else if (newStatus === 'APPROVED' && updated.assignee) {
+    await notifyTaskApproved(task, updated.assignee);
+  } else if (newStatus === 'CHANGES_REQUESTED' && updated.assignee) {
+    await notifyTaskRejected(task, updated.assignee);
+  } else if (isCeoOrManager && updated.assignee && updated.assignee.id !== user.id) {
+    // Notify assignee when CEO/Manager changes status
+    await db.notification.create({
+      data: {
+        userId: updated.assignee.id,
+        type: 'TASK_STATUS_CHANGED',
+        title: `Task status updated: ${task.title}`,
+        link: `/tasks/${task.id}`,
+        dedupeKey: `task_status_${task.id}_${newStatus}`,
+      },
+    });
+  }
+
+  return updated;
+}
+
+export async function addTaskComment(taskId: string, body: string) {
+  const { user } = await requireUser();
+
+  if (!body.trim()) {
+    throw new Error('Comment cannot be empty');
+  }
+
+  const task = await db.task.findUniqueOrThrow({
+    where: { id: taskId },
+  });
+
+  // Check if user has access to this task
+  if (
+    task.assigneeId !== user.id &&
+    task.reviewerId !== user.id &&
+    task.createdById !== user.id &&
+    user.role !== 'ceo' &&
+    user.role !== 'manager'
+  ) {
+    throw new Error('Not authorized to comment on this task');
+  }
+
+  const comment = await db.taskComment.create({
+    data: {
+      taskId,
+      authorId: user.id,
+      body: body.trim(),
+    },
+    include: {
+      author: { select: { name: true } },
+    },
+  });
+
+  return comment;
+}
+
+export async function addTaskSubmission(
+  taskId: string,
+  data: { description: string; links: string[] }
+) {
+  const { user } = await requireUser();
+
+  if (!data.description.trim()) {
+    throw new Error('Submission description cannot be empty');
+  }
+
+  const task = await db.task.findUniqueOrThrow({
+    where: { id: taskId },
+  });
+
+  // Only assignee can submit
+  if (task.assigneeId !== user.id) {
+    throw new Error('Only the assignee can submit work details');
+  }
+
+  // Check if submission already exists
+  const existingSubmission = await db.taskSubmission.findUnique({
+    where: { taskId },
+  });
+
+  if (existingSubmission) {
+    // Update existing submission
+    const updated = await db.taskSubmission.update({
+      where: { taskId },
+      data: {
+        description: data.description.trim(),
+        links: data.links.filter((link) => link.trim() !== ''),
+      },
+    });
+    return updated;
+  } else {
+    // Create new submission
+    const submission = await db.taskSubmission.create({
+      data: {
+        taskId,
+        description: data.description.trim(),
+        links: data.links.filter((link) => link.trim() !== ''),
+      },
+    });
+    return submission;
+  }
+}
+
+export async function getTaskDetail(taskId: string) {
+  const { user } = await requireUser();
+
+  const task = await db.task.findUniqueOrThrow({
+    where: { id: taskId },
+    include: {
+      client: { select: { company: true } },
+      assignee: { select: { id: true, name: true, teamId: true } },
+      reviewer: { select: { id: true, name: true } },
+      submission: true,
+      comments: {
+        include: { author: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' },
+      },
+      events: {
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      },
+    },
+  });
+
+  // Check access
+  if (
+    task.assigneeId !== user.id &&
+    task.reviewerId !== user.id &&
+    task.createdById !== user.id &&
+    user.role !== 'ceo' &&
+    user.role !== 'manager'
+  ) {
+    throw new Error('Not authorized to view this task');
+  }
+
+  return task;
+}
