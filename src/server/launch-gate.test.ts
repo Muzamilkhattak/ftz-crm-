@@ -143,7 +143,6 @@ describe("Step 5.1 Launch gate: role & cross-user ID checks", () => {
     expect(
       resolveUserAccess({
         id: memberA.id,
-        clerkId: "clerk_member_a",
         name: "Disabled",
         email: "m@example.com",
         role: "member",
@@ -154,7 +153,6 @@ describe("Step 5.1 Launch gate: role & cross-user ID checks", () => {
     expect(
       resolveUserAccess({
         id: ceo.id,
-        clerkId: "clerk_ceo",
         name: "CEO",
         email: "ceo@example.com",
         role: "ceo",

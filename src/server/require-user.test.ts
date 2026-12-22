@@ -4,7 +4,6 @@ import { resolveUserAccess, type SessionUser } from "./require-user";
 function makeUser(overrides: Partial<SessionUser> = {}): SessionUser {
   return {
     id: "user-1",
-    clerkId: "clerk_123",
     name: "Test User",
     email: "user@example.com",
     role: "member",

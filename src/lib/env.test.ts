@@ -4,8 +4,8 @@ import { validateEnv } from "./env";
 const validEnv: NodeJS.ProcessEnv = {
   NODE_ENV: "test",
   DATABASE_URL: "postgresql://crm:crm_dev_password@localhost:5432/crm",
-  BETTER_AUTH_SECRET: "a".repeat(32),
-  BETTER_AUTH_URL: "http://localhost:3000",
+  NEXTAUTH_SECRET: "a".repeat(32),
+  NEXTAUTH_URL: "http://localhost:3000",
   R2_ACCOUNT_ID: "acc-123",
   R2_ACCESS_KEY_ID: "key-123",
   R2_SECRET_ACCESS_KEY: "secret-123",
@@ -21,7 +21,7 @@ describe("validateEnv", () => {
   it("accepts a complete, valid environment", () => {
     const parsed = validateEnv(validEnv);
     expect(parsed.DATABASE_URL).toBe(validEnv.DATABASE_URL);
-    expect(parsed.BETTER_AUTH_SECRET).toBe(validEnv.BETTER_AUTH_SECRET);
+    expect(parsed.NEXTAUTH_SECRET).toBe(validEnv.NEXTAUTH_SECRET);
   });
 
   it("throws when a required variable is missing", () => {
@@ -33,9 +33,9 @@ describe("validateEnv", () => {
     );
   });
 
-  it("throws when BETTER_AUTH_SECRET is shorter than 32 characters", () => {
+  it("throws when NEXTAUTH_SECRET is shorter than 32 characters", () => {
     expect(() =>
-      validateEnv({ ...validEnv, BETTER_AUTH_SECRET: "too-short" }),
-    ).toThrow(/BETTER_AUTH_SECRET/);
+      validateEnv({ ...validEnv, NEXTAUTH_SECRET: "too-short" }),
+    ).toThrow(/NEXTAUTH_SECRET/);
   });
 });

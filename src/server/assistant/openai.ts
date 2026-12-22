@@ -1,8 +1,10 @@
 import OpenAI from 'openai';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || '',
-});
+function getOpenAIClient() {
+  return new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY || 'missing-key',
+  });
+}
 
 export interface OpenAIMessage {
   role: 'system' | 'user' | 'assistant';
@@ -110,6 +112,7 @@ TONE: Professional, confident, helpful, data-driven, proactive
 
 export async function* streamOpenAI(systemPrompt: string, userMessage: string): AsyncGenerator<string> {
   try {
+    const openai = getOpenAIClient();
     const stream = await openai.chat.completions.create({
       model: process.env.AI_MODEL || 'gpt-4o-mini',
       messages: [

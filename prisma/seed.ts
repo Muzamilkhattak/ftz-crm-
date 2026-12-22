@@ -1,4 +1,5 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import { getEnv } from "../src/lib/env";
 import { db } from "../src/server/db";
 
@@ -30,21 +31,19 @@ async function main() {
     return;
   }
 
-  // With Clerk, users are created through Clerk's dashboard/API
-  // We'll create a placeholder user in our database
-  // The actual Clerk user needs to be created separately
+  const rawPassword = env.SEED_CEO_PASSWORD || "ChangeMe123456!";
+  const hashedPassword = await bcrypt.hash(rawPassword, 10);
+
   await db.user.create({
     data: {
       name: env.SEED_CEO_NAME,
       email: env.SEED_CEO_EMAIL,
+      password: hashedPassword,
       role: "ceo",
-      clerkId: `seed_${env.SEED_CEO_EMAIL.replace(/[@.]/g, '_')}`,
     },
   });
 
   console.log(`Seeded CEO user in database: ${env.SEED_CEO_EMAIL}`);
-  console.log(`NOTE: You need to create this user in Clerk dashboard separately`);
-  console.log(`      The clerkId will need to be updated with the actual Clerk user ID`);
 }
 
 main()
