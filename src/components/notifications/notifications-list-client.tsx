@@ -20,6 +20,12 @@ export function NotificationsListClient({
 }) {
   const router = useRouter();
   const [items, setItems] = useState<NotificationListItem[]>(initialItems);
+  // Take over fresh server data after a live refresh.
+  const [seenItems, setSeenItems] = useState(initialItems);
+  if (seenItems !== initialItems) {
+    setSeenItems(initialItems);
+    setItems(initialItems);
+  }
   const [markingAll, setMarkingAll] = useState(false);
 
   const unreadCount = items.filter((n) => !n.readAt).length;

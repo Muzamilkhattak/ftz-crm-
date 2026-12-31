@@ -90,6 +90,12 @@ export function CalendarWorkspace({
   updateTaskAction: (formData: FormData) => Promise<void>;
 }) {
   const [events, setEvents] = useState<CalendarEventItem[]>(initialEvents);
+  // Take over fresh server data after a live refresh.
+  const [seenEvents, setSeenEvents] = useState(initialEvents);
+  if (seenEvents !== initialEvents) {
+    setSeenEvents(initialEvents);
+    setEvents(initialEvents);
+  }
   const [scope, setScope] = useState<"personal" | "team">("team");
   const [view, setView] = useState<"day" | "week" | "month">("month");
   const [kindFilter, setKindFilter] = useState<"all" | "task" | "social" | "meeting">("all");

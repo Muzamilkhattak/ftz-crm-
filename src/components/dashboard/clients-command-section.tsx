@@ -161,6 +161,13 @@ export function ClientsCommandSection({
     [clients, selectedClientId],
   );
 
+  const [liveTick, setLiveTick] = useState(0);
+  useEffect(() => {
+    const onUpdate = () => setLiveTick((tick) => tick + 1);
+    window.addEventListener("crm:data-updated", onUpdate);
+    return () => window.removeEventListener("crm:data-updated", onUpdate);
+  }, []);
+
   // Fetch tasks for the selected client whenever it changes
   useEffect(() => {
     if (!selectedClientId) return;
@@ -194,7 +201,7 @@ export function ClientsCommandSection({
       active = false;
       controller.abort();
     };
-  }, [selectedClientId]);
+  }, [selectedClientId, liveTick]);
 
   function handleSelectClient(clientId: string) {
     if (selectedClientId === clientId) {

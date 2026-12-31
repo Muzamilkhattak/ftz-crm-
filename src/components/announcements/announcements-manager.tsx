@@ -41,6 +41,12 @@ export function AnnouncementsManager({
   initialItems: AnnouncementItem[];
 }) {
   const [items, setItems] = useState<AnnouncementItem[]>(initialItems);
+  // Take over fresh server data after a live refresh.
+  const [seenItems, setSeenItems] = useState(initialItems);
+  if (seenItems !== initialItems) {
+    setSeenItems(initialItems);
+    setItems(initialItems);
+  }
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [priority, setPriority] = useState<"INFO" | "IMPORTANT" | "URGENT">(

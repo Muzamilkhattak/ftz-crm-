@@ -104,6 +104,7 @@ export function AppShell({
   const [soundTune, setSoundTune] = useState<NotificationTune>("chime");
   const [soundMenuOpen, setSoundMenuOpen] = useState(false);
   const prevUnreadRef = useRef<number | null>(null);
+  const versionRef = useRef<string | null>(null);
   const soundMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export function AppShell({
     };
   }, []);
 
-  // Lightweight unread count check + explicit event-driven refresh (no heavy router.refresh timer)
+  // Poll the unread count and data version; refresh the page data only when something changed
   useEffect(() => {
     let active = true;
     const loadUnread = () => {
@@ -159,6 +160,13 @@ export function AppShell({
             }
             prevUnreadRef.current = nextCount;
             setLiveUnread(nextCount);
+
+            const changed =
+              versionRef.current !== null && data.version !== versionRef.current;
+            versionRef.current = data.version;
+            if (changed) {
+              window.dispatchEvent(new Event("crm:data-updated"));
+            }
           }
         })
         .catch(() => {});
@@ -180,16 +188,19 @@ export function AppShell({
     };
     window.addEventListener("crm:data-updated", onRefresh);
 
-    const interval = setInterval(() => {
+    const loadIfVisible = () => {
       if (document.visibilityState === "visible") {
         loadUnread();
       }
-    }, 30_000);
+    };
+    const interval = setInterval(loadIfVisible, 4_000);
+    document.addEventListener("visibilitychange", loadIfVisible);
 
     return () => {
       active = false;
       window.removeEventListener("crm:data-updated", onRefresh);
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", loadIfVisible);
     };
   }, [router]);
 
