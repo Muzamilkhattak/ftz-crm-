@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/server/require-user";
+import { auth } from "@/lib/auth";
+import { db } from "@/server/db";
 
 export async function GET() {
-  const { user } = await requireUser();
-  return NextResponse.json({ image: user.image ?? null });
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const user = await db.user.findUnique({
+    where: { id: session.user.id },
+    select: { image: true },
+  });
+  return NextResponse.json({ image: user?.image ?? null });
 }

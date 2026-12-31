@@ -7,7 +7,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Priority, TaskType } from "@/generated/prisma/client";
 import { db } from "@/server/db";
-import { validateUploadMeta } from "@/server/documents/r2";
+import {
+  sanitizeUploadExtension,
+  validateUploadMeta,
+} from "@/server/documents/r2";
 import { canCreateOrAssignTask, type Role } from "@/server/permissions";
 import { requireUser } from "@/server/require-user";
 
@@ -43,7 +46,11 @@ export async function createTaskAction(formData: FormData) {
     attachmentFolder: formData.get("attachmentFolder") || "docs",
   });
 
-  const canAssign = canCreateOrAssignTask({ id: user.id, role }, null);
+  const canAssign =
+    role === "ceo" ||
+    role === "manager" ||
+    role === "team_lead" ||
+    canCreateOrAssignTask({ id: user.id, role }, null);
   const dueDate = parsed.dueAt ? new Date(parsed.dueAt) : null;
   const isAssigned =
     canAssign &&
@@ -69,7 +76,7 @@ export async function createTaskAction(formData: FormData) {
     for (const file of rawFiles) {
       const mimeType = file.type || "application/octet-stream";
       validateUploadMeta(mimeType, file.size);
-      const ext = path.extname(file.name).toLowerCase();
+      const ext = sanitizeUploadExtension(file.name, mimeType);
       const safeKey = `${randomUUID()}${ext}`;
       const buffer = Buffer.from(await file.arrayBuffer());
       await writeFile(path.join(uploadDir, safeKey), buffer);

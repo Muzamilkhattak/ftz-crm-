@@ -5,7 +5,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { db } from "@/server/db";
-import { MAX_UPLOAD_BYTES, validateUploadMeta } from "@/server/documents/r2";
+import {
+  MAX_UPLOAD_BYTES,
+  sanitizeUploadExtension,
+  validateUploadMeta,
+} from "@/server/documents/r2";
 import { requireUser } from "@/server/require-user";
 
 export async function uploadDocumentAction(formData: FormData) {
@@ -30,7 +34,7 @@ export async function uploadDocumentAction(formData: FormData) {
   const mimeType = file.type || "application/octet-stream";
   validateUploadMeta(mimeType, file.size);
 
-  const ext = path.extname(file.name).toLowerCase();
+  const ext = sanitizeUploadExtension(file.name, mimeType);
   const safeKey = `${randomUUID()}${ext}`;
   const uploadDir = path.join(process.cwd(), "public", "uploads", "documents");
   await mkdir(uploadDir, { recursive: true });

@@ -1,138 +1,132 @@
-import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import Link from "next/link";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { AppShell } from "@/components/app-shell";
-import { CameraAttendance } from "@/components/attendance/camera-attendance";
+import { LiveDurationText } from "@/components/attendance/live-duration-text";
+import { OfficeWifiSetup } from "@/components/attendance/office-wifi-setup";
+import { ShiftAttendanceCard } from "@/components/attendance/shift-attendance-card";
 import {
-  findDuplicateFaceOwner,
-  matchesEnrolledFace,
-} from "@/lib/face-signature";
+  evaluateOfficeWifiAccess,
+  getIpFromHeaders,
+} from "@/lib/office-wifi";
 import {
   checkInUser,
   checkOutUser,
   formatKarachiTime,
   getKarachiAttendanceDateKey,
 } from "@/server/attendance";
+import {
+  checkOfficeWifiAccess,
+  clearOfficeWifiSlot,
+  getOfficeNetworkConfig,
+  saveOfficeWifiSlot,
+  setOfficeWifiLockEnabled,
+} from "@/server/attendance/office-wifi";
 import { db } from "@/server/db";
 import type { Role } from "@/server/permissions";
 import { requireUser } from "@/server/require-user";
 
-const FACE_PROFILE_DIR = path.join(
-  process.cwd(),
-  "public",
-  "uploads",
-  "face-profiles",
-);
+export const dynamic = "force-dynamic";
 
-const ATTENDANCE_PHOTO_DIR = path.join(
-  process.cwd(),
-  "public",
-  "uploads",
-  "attendance",
-);
+type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
-async function enrollFaceAction(formData: FormData) {
+async function checkInAction(): Promise<ActionResult> {
   "use server";
   const { user } = await requireUser();
-  const frontDataUrl = String(formData.get("frontPhotoDataUrl") ?? "");
-  const signaturesRaw = String(formData.get("signaturesJson") ?? "[]");
-  const signatures = JSON.parse(signaturesRaw) as number[][];
-
-  if (!Array.isArray(signatures) || signatures.length < 3) {
-    throw new Error("All 3 face angles are required for enrollment");
+  const clientIp = getIpFromHeaders(await headers());
+  const access = await checkOfficeWifiAccess(clientIp);
+  if (!access.allowed) {
+    return { ok: false, error: access.reason ?? "Office Wi-Fi required." };
   }
-
-  await mkdir(FACE_PROFILE_DIR, { recursive: true });
-
-  const existingFiles = await readdir(FACE_PROFILE_DIR).catch(() => []);
-  const otherProfiles: { userId: string; signatures: number[][] }[] = [];
-  for (const file of existingFiles) {
-    if (!file.endsWith(".json") || file === `${user.id}.json`) continue;
-    const raw = await readFile(path.join(FACE_PROFILE_DIR, file), "utf8").catch(
-      () => null,
-    );
-    if (!raw) continue;
-    try {
-      const parsed = JSON.parse(raw) as {
-        userId: string;
-        signatures: number[][];
-      };
-      otherProfiles.push(parsed);
-    } catch {
-      // ignore malformed profile
-    }
-  }
-
-  const duplicateOwner = findDuplicateFaceOwner(
-    signatures,
-    user.id,
-    otherProfiles,
-  );
-  if (duplicateOwner) {
-    throw new Error(
-      "This face is already registered to another team member.",
-    );
-  }
-
-  await writeFile(
-    path.join(FACE_PROFILE_DIR, `${user.id}.json`),
-    JSON.stringify({ userId: user.id, signatures }),
-    "utf8",
-  );
-
-  if (frontDataUrl.startsWith("data:image/jpeg;base64,")) {
-    const base64 = frontDataUrl.replace("data:image/jpeg;base64,", "");
-    await writeFile(
-      path.join(FACE_PROFILE_DIR, `${user.id}.jpg`),
-      Buffer.from(base64, "base64"),
-    );
-  }
-
-  revalidatePath("/attendance");
-}
-
-async function checkInWithFaceAction(formData: FormData) {
-  "use server";
-  const { user } = await requireUser();
-  const dateKey = getKarachiAttendanceDateKey();
-  const dataUrl = String(formData.get("photoDataUrl") ?? "");
-  const sigRaw = String(formData.get("signatureJson") ?? "[]");
-  const liveSignature = JSON.parse(sigRaw) as number[];
-
-  const profileRaw = await readFile(
-    path.join(FACE_PROFILE_DIR, `${user.id}.json`),
-    "utf8",
-  ).catch(() => null);
-
-  if (!profileRaw) {
-    throw new Error("Please complete first-time face setup first");
-  }
-
-  const profile = JSON.parse(profileRaw) as { signatures: number[][] };
-  if (!matchesEnrolledFace(liveSignature, profile.signatures)) {
-    throw new Error("Face verification did not match enrolled profile");
-  }
-
   await checkInUser(user.id);
-
-  if (dataUrl.startsWith("data:image/jpeg;base64,")) {
-    const base64 = dataUrl.replace("data:image/jpeg;base64,", "");
-    const buffer = Buffer.from(base64, "base64");
-    await mkdir(ATTENDANCE_PHOTO_DIR, { recursive: true });
-    await writeFile(
-      path.join(ATTENDANCE_PHOTO_DIR, `${user.id}_${dateKey}.jpg`),
-      buffer,
-    );
-  }
-
   revalidatePath("/attendance");
+  return { ok: true };
 }
 
-async function checkOutAction() {
+async function checkOutAction(): Promise<ActionResult> {
   "use server";
   const { user } = await requireUser();
+  const clientIp = getIpFromHeaders(await headers());
+  const access = await checkOfficeWifiAccess(clientIp);
+  if (!access.allowed) {
+    return { ok: false, error: access.reason ?? "Office Wi-Fi required." };
+  }
   await checkOutUser(user.id);
   revalidatePath("/attendance");
+  return { ok: true };
+}
+
+async function saveCurrentWifiSlotAction(
+  slot: 1 | 2,
+  label?: string,
+): Promise<ActionResult> {
+  "use server";
+  const { user } = await requireUser();
+  if ((user.role as Role) !== "ceo") {
+    return { ok: false, error: "Only the CEO can update Office Wi-Fi settings." };
+  }
+  const clientIp = getIpFromHeaders(await headers());
+  const res = await saveOfficeWifiSlot({
+    slot,
+    ip: clientIp,
+    label,
+    actorId: user.id,
+  });
+  if (!res.ok) return res;
+  revalidatePath("/attendance");
+  return {
+    ok: true,
+    message: `Current IP (${clientIp}) saved as Wi-Fi ${slot}.`,
+  };
+}
+
+async function saveManualWifiSlotAction(
+  slot: 1 | 2,
+  ip: string,
+  label?: string,
+): Promise<ActionResult> {
+  "use server";
+  const { user } = await requireUser();
+  if ((user.role as Role) !== "ceo") {
+    return { ok: false, error: "Only the CEO can update Office Wi-Fi settings." };
+  }
+  const res = await saveOfficeWifiSlot({
+    slot,
+    ip,
+    label,
+    actorId: user.id,
+  });
+  if (!res.ok) return res;
+  revalidatePath("/attendance");
+  return { ok: true, message: `Office Wi-Fi ${slot} updated.` };
+}
+
+async function clearWifiSlotAction(slot: 1 | 2): Promise<ActionResult> {
+  "use server";
+  const { user } = await requireUser();
+  if ((user.role as Role) !== "ceo") {
+    return { ok: false, error: "Only the CEO can update Office Wi-Fi settings." };
+  }
+  await clearOfficeWifiSlot({ slot, actorId: user.id });
+  revalidatePath("/attendance");
+  return { ok: true, message: `Office Wi-Fi ${slot} cleared.` };
+}
+
+async function toggleWifiLockAction(enabled: boolean): Promise<ActionResult> {
+  "use server";
+  const { user } = await requireUser();
+  if ((user.role as Role) !== "ceo") {
+    return { ok: false, error: "Only the CEO can update Office Wi-Fi settings." };
+  }
+  const res = await setOfficeWifiLockEnabled({ enabled, actorId: user.id });
+  if (!res.ok) return res;
+  revalidatePath("/attendance");
+  return {
+    ok: true,
+    message: enabled
+      ? "Office Wi-Fi Lock ON ho gaya."
+      : "Office Wi-Fi Lock OFF ho gaya.",
+  };
 }
 
 export default async function AttendancePage() {
@@ -140,160 +134,150 @@ export default async function AttendancePage() {
   const role = user.role as Role;
   const dateKey = getKarachiAttendanceDateKey();
   const canViewAll = role === "ceo" || role === "manager";
+  const isCeo = role === "ceo";
 
-  const enrolledRaw = await readFile(
-    path.join(FACE_PROFILE_DIR, `${user.id}.json`),
-    "utf8",
-  ).catch(() => null);
-
-  let isEnrolledAi = false;
-  if (enrolledRaw) {
-    try {
-      const parsed = JSON.parse(enrolledRaw) as { signatures?: number[][] };
-      isEnrolledAi = (parsed.signatures?.[0]?.length ?? 0) === 128;
-    } catch {
-      isEnrolledAi = false;
-    }
-  }
-
-  const [todayOwn, records] = await Promise.all([
+  const [headerStore, wifiConfig, todayOwn, records] = await Promise.all([
+    headers(),
+    getOfficeNetworkConfig(),
     db.attendance.findUnique({
       where: { userId_dateKey: { userId: user.id, dateKey } },
     }),
     db.attendance.findMany({
-      where: canViewAll ? { dateKey } : { userId: user.id },
+      where: canViewAll ? {} : { userId: user.id },
       include: {
         user: {
           select: { name: true, jobTitle: true, role: true },
         },
       },
-      orderBy: { checkInAt: "desc" },
-      take: 30,
+      orderBy: [{ dateKey: "desc" }, { checkInAt: "desc" }],
+      take: 60,
     }),
   ]);
 
-  const photoChecks = await Promise.all(
-    records.map(async (r) => {
-      const fileName = `${r.userId}_${r.dateKey}.jpg`;
-      const exists = await access(path.join(ATTENDANCE_PHOTO_DIR, fileName))
-        .then(() => true)
-        .catch(() => false);
-      return [`${r.userId}:${r.dateKey}`, exists ? `/uploads/attendance/${fileName}` : ""] as const;
-    }),
-  );
-  const photoByKey = new Map(photoChecks);
+  const currentIp = getIpFromHeaders(headerStore);
+  const wifiAccess = evaluateOfficeWifiAccess(wifiConfig, currentIp);
+
+  const activeTodayCount = canViewAll
+    ? records.filter((r) => r.dateKey === dateKey && !r.checkOutAt).length
+    : 0;
 
   return (
     <AppShell role={role} userName={user.name}>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-[20px] font-semibold">
-            Daily camera face attendance
-          </h1>
-          <span className="text-xs text-[var(--muted-foreground)]">
-            Shift starts 10:00 AM PKT · Late after 10:30 AM PKT
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">
+              Daily Attendance &amp; Shift Timer
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Office shift starts <strong>10:00 AM PKT</strong> (Late after 10:30 AM) · Ends <strong>6:00 PM PKT</strong>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {wifiConfig.enabled && (
+              <span
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${
+                  wifiAccess.allowed
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-amber-200 bg-amber-50 text-amber-800"
+                }`}
+              >
+                {wifiAccess.allowed ? "Office Wi-Fi Verified" : "Office Wi-Fi Required"}
+              </span>
+            )}
+            {canViewAll && (
+              <span className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                {activeTodayCount} Active Today
+              </span>
+            )}
+            <Link
+              href="/leaves"
+              className="inline-flex h-9 items-center rounded-xl border border-blue-200 bg-blue-50 px-3.5 text-xs font-bold text-blue-700 hover:bg-blue-100"
+            >
+              Apply / Manage Leaves →
+            </Link>
+          </div>
         </div>
 
-        {/* Own Face Enrollment / 1-Scan Check-In Card */}
-        <section className="flex flex-wrap items-start justify-between gap-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] p-5">
-          <div className="space-y-1">
-            <div className="text-sm font-medium">Today ({dateKey})</div>
-            {todayOwn ? (
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span
-                  className="rounded-[6px] px-2 py-0.5 font-semibold"
-                  style={
-                    todayOwn.status === "LATE"
-                      ? { backgroundColor: "#FCE8DB", color: "#8F3A0A" }
-                      : { backgroundColor: "#E5F2E0", color: "#27601A" }
-                  }
-                >
-                  {todayOwn.status === "LATE" ? "Late" : "Present"}
-                </span>
-                <span className="tabular-nums text-[var(--muted-foreground)]">
-                  Checked in: {formatKarachiTime(todayOwn.checkInAt)}
-                </span>
-                {todayOwn.checkOutAt && (
-                  <span className="tabular-nums text-[var(--muted-foreground)]">
-                    · Checked out: {formatKarachiTime(todayOwn.checkOutAt)}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <p className="text-xs text-[var(--muted-foreground)]">
-                {isEnrolledAi
-                  ? "AI Face enrolled. Use 1-Scan AI Face Check-In below."
-                  : "First time: scan Front, Left, and Right angles with AI Face Detection."}
-              </p>
-            )}
-          </div>
-
-          <CameraAttendance
-            enrolled={isEnrolledAi}
-            checkedIn={Boolean(todayOwn)}
-            checkedOut={Boolean(todayOwn?.checkOutAt)}
-            onEnroll={enrollFaceAction}
-            onCheckIn={checkInWithFaceAction}
-            onCheckOut={checkOutAction}
+        {/* CEO-Only Office Wi-Fi Setup Box */}
+        {isCeo && (
+          <OfficeWifiSetup
+            config={wifiConfig}
+            currentIp={currentIp}
+            onSaveCurrentSlot={saveCurrentWifiSlotAction}
+            onSaveManualSlot={saveManualWifiSlotAction}
+            onClearSlot={clearWifiSlotAction}
+            onToggleLock={toggleWifiLockAction}
           />
-        </section>
+        )}
 
-        {/* Attendance Log */}
-        <section className="overflow-x-auto rounded-[8px] border border-[var(--border)] bg-[var(--surface)]">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-[var(--surface-muted)] text-xs font-medium text-[var(--muted-foreground)]">
-              <tr className="h-10 border-b border-[var(--border)]">
-                <th className="px-3">Photo</th>
-                <th className="px-3">Employee</th>
-                <th className="px-3">Date</th>
-                <th className="px-3">Status</th>
-                <th className="px-3">Check-in (PKT)</th>
-                <th className="px-3">Check-out (PKT)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {records.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-3 py-6 text-center text-sm text-[var(--muted-foreground)]"
-                  >
-                    No attendance records yet.
-                  </td>
+        {/* Simple 1-Click Check-In / Check-Out with Live Running Shift Timer */}
+        <ShiftAttendanceCard
+          dateKey={dateKey}
+          status={todayOwn?.status ?? null}
+          checkInAtIso={todayOwn ? todayOwn.checkInAt.toISOString() : null}
+          checkOutAtIso={
+            todayOwn?.checkOutAt ? todayOwn.checkOutAt.toISOString() : null
+          }
+          checkInTimeLabel={
+            todayOwn ? formatKarachiTime(todayOwn.checkInAt) : null
+          }
+          checkOutTimeLabel={
+            todayOwn?.checkOutAt ? formatKarachiTime(todayOwn.checkOutAt) : null
+          }
+          wifiBlockedReason={wifiAccess.allowed ? null : wifiAccess.reason}
+          onCheckIn={checkInAction}
+          onCheckOut={checkOutAction}
+        />
+
+        {/* Attendance Log with Live Shift Duration */}
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3">
+            <h2 className="text-sm font-bold text-slate-900">
+              {canViewAll ? "Team Attendance Log" : "My Attendance Log"}
+            </h2>
+            <span className="text-xs text-slate-500">
+              Showing latest {records.length} record{records.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-100 text-xs font-bold uppercase text-slate-600">
+                <tr className="h-10">
+                  <th className="px-4">Employee</th>
+                  <th className="px-3">Date</th>
+                  <th className="px-3">Status</th>
+                  <th className="px-3">Check-in (PKT)</th>
+                  <th className="px-3">Check-out (PKT)</th>
+                  <th className="px-3">Duration / Timer</th>
                 </tr>
-              ) : (
-                records.map((r) => {
-                  const photoUrl = photoByKey.get(`${r.userId}:${r.dateKey}`);
-                  return (
-                    <tr
-                      key={r.id}
-                      className="h-12 border-b border-[var(--border)] last:border-b-0"
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {records.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-8 text-center text-sm text-slate-500"
                     >
-                      <td className="px-3">
-                        {photoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={photoUrl}
-                            alt={`${r.user.name} check-in`}
-                            className="h-9 w-9 rounded-[6px] border border-[var(--border)] object-cover"
-                          />
-                        ) : (
-                          <span className="text-xs text-[var(--muted-foreground)]">
-                            —
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 font-medium">
+                      No attendance records yet. Click Check In above to start today&apos;s timer.
+                    </td>
+                  </tr>
+                ) : (
+                  records.map((r) => (
+                    <tr key={r.id} className="h-12 hover:bg-slate-50">
+                      <td className="px-4 font-semibold text-slate-900">
                         {r.user.name}{" "}
-                        <span className="text-xs text-[var(--muted-foreground)]">
+                        <span className="text-xs font-normal text-slate-500">
                           ({r.user.jobTitle ?? r.user.role})
                         </span>
                       </td>
-                      <td className="px-3 tabular-nums">{r.dateKey}</td>
+                      <td className="px-3 tabular-nums text-xs text-slate-700">
+                        {r.dateKey}
+                      </td>
                       <td className="px-3">
                         <span
-                          className="rounded-[6px] px-2 py-0.5 text-xs font-medium"
+                          className="rounded-full px-2.5 py-0.5 text-xs font-bold"
                           style={
                             r.status === "LATE"
                               ? { backgroundColor: "#FCE8DB", color: "#8F3A0A" }
@@ -303,18 +287,26 @@ export default async function AttendancePage() {
                           {r.status === "LATE" ? "Late" : "Present"}
                         </span>
                       </td>
-                      <td className="px-3 tabular-nums">
+                      <td className="px-3 tabular-nums text-xs text-slate-700">
                         {formatKarachiTime(r.checkInAt)}
                       </td>
-                      <td className="px-3 tabular-nums">
-                        {r.checkOutAt ? formatKarachiTime(r.checkOutAt) : "—"}
+                      <td className="px-3 tabular-nums text-xs text-slate-700">
+                        {r.checkOutAt ? formatKarachiTime(r.checkOutAt) : "Active"}
+                      </td>
+                      <td className="px-3">
+                        <LiveDurationText
+                          checkInAtIso={r.checkInAt.toISOString()}
+                          checkOutAtIso={
+                            r.checkOutAt ? r.checkOutAt.toISOString() : null
+                          }
+                        />
                       </td>
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </AppShell>

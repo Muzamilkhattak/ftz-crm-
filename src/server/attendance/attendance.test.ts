@@ -6,6 +6,8 @@ vi.mock("../db", () => ({
 
 import {
   classifyCheckInStatus,
+  formatDurationShort,
+  formatDurationTimer,
   getKarachiAttendanceDateKey,
 } from "./index";
 
@@ -33,5 +35,11 @@ describe("daily attendance (Asia/Karachi 10:00 shift, 10:30 late cutoff)", () =>
     expect(
       getKarachiAttendanceDateKey(new Date("2026-12-10T20:00:00.000Z")),
     ).toBe("2026-12-11");
+  });
+
+  it("formats shift timer and short duration accurately", () => {
+    expect(formatDurationTimer(3_661_000)).toBe("01:01:01");
+    expect(formatDurationShort(3_661_000)).toBe("1h 1m");
+    expect(formatDurationShort(900_000)).toBe("15m");
   });
 });

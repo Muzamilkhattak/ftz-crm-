@@ -3,12 +3,17 @@ import {
   FaArrowTrendUp,
   FaBell,
   FaBullseye,
-  FaCalendarDays,
   FaChartColumn,
   FaDollarSign,
   FaInbox,
   FaUsers,
 } from "react-icons/fa6";
+import { DashboardToolbar } from "./dashboard-toolbar";
+import {
+  ArrowRelay,
+  DirectionFillLink,
+  LetterRoll,
+} from "@/components/ui/interactive-effects";
 import { MetricCard } from "./metric-card";
 import { RevenueChart } from "./revenue-chart";
 import { DealsStageChart } from "./deals-stage-chart";
@@ -79,20 +84,17 @@ export function DashboardView({
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[36px] font-bold text-blue-600 flex items-center gap-3">
-            <FaChartColumn className="w-9 h-9" />
-            Sales Dashboard
+          <h1 className="text-[36px] font-bold text-[var(--fx-accent)] flex items-center gap-3">
+            <span className="fx-square-fill inline-flex rounded-xl bg-[var(--fx-accent-soft)] p-2.5 text-[var(--fx-accent)]">
+              <FaChartColumn className="w-7 h-7" />
+            </span>
+            <LetterRoll text="Sales Dashboard" />
           </h1>
           <p className="mt-2 text-lg font-medium text-gray-600">Track your performance and key metrics</p>
         </div>
-        <div className="flex items-center gap-3">
-          <button className="inline-flex items-center gap-2 rounded-xl border-2 border-blue-600 bg-blue-50 px-6 py-4 text-lg font-bold text-blue-600 shadow-lg transition-all hover:bg-blue-100 hover:shadow-xl">
-            <FaCalendarDays className="h-5 w-5" />
-            This Quarter
-          </button>
-        </div>
+        <DashboardToolbar />
       </div>
 
       {/* Metrics Cards */}
@@ -182,23 +184,24 @@ export function DashboardView({
       {/* Notifications widget present across all role dashboards */}
       <section
         data-widget="notifications"
-        className="rounded-2xl border-2 border-blue-600 bg-white p-8 shadow-lg"
+        className="group fx-tracing-outline rounded-2xl border-2 border-slate-200 bg-white p-8 shadow-lg"
       >
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <div className="rounded-xl bg-blue-100 p-4">
-              <FaBell className="h-7 w-7 text-blue-600" />
+            <div className="fx-square-fill rounded-xl bg-[var(--fx-accent-soft)] p-4 text-[var(--fx-accent)]">
+              <FaBell className="h-7 w-7" />
             </div>
-            <h2 className="text-[28px] font-bold text-blue-600">
+            <h2 className="text-[28px] font-bold text-[var(--fx-accent)]">
               Recent Notifications
             </h2>
           </div>
-          <Link
+          <DirectionFillLink
             href="/notifications"
-            className="rounded-xl bg-blue-600 px-6 py-3 text-base font-bold text-white transition-all hover:bg-blue-700 shadow-lg"
+            className="group inline-flex items-center gap-2 rounded-xl border-2 border-[var(--fx-accent)] bg-white px-5 py-2.5 text-base font-bold text-[var(--fx-accent)] shadow-sm"
           >
-            View All
-          </Link>
+            <LetterRoll text="View All" />
+            <ArrowRelay />
+          </DirectionFillLink>
         </div>
 
         {notifications.length === 0 ? (

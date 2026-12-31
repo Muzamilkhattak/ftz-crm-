@@ -8,6 +8,7 @@ export type NavItem = {
 
 const ALL_NAV_ITEMS: Record<string, NavItem> = {
   dashboard: { key: "dashboard", label: "Dashboard", href: "/dashboard" },
+  announcements: { key: "announcements", label: "Announcements", href: "/announcements" },
   deals: { key: "deals", label: "Deals", href: "/deals" },
   tasks: { key: "tasks", label: "Tasks", href: "/tasks" },
   myTasks: { key: "myTasks", label: "My Tasks", href: "/tasks/my-tasks" },
@@ -31,6 +32,7 @@ const ALL_NAV_ITEMS: Record<string, NavItem> = {
   proposals: { key: "proposals", label: "Proposals", href: "/proposals" },
   reports: { key: "reports", label: "Reports", href: "/reports" },
   attendance: { key: "attendance", label: "Attendance", href: "/attendance" },
+  leaves: { key: "leaves", label: "Leaves", href: "/leaves" },
   assistant: { key: "assistant", label: "AI Assistant", href: "/assistant" },
   team: { key: "team", label: "Team", href: "/team/users" },
   setup: { key: "setup", label: "Setup", href: "/setup/services" },
@@ -41,6 +43,7 @@ const ROLE_NAV_KEYS: Record<Role, (keyof typeof ALL_NAV_ITEMS)[]> = {
   ceo: [
     "myTasks",
     "dashboard",
+    "announcements",
     "deals",
     "tasks",
     "approvals",
@@ -59,6 +62,7 @@ const ROLE_NAV_KEYS: Record<Role, (keyof typeof ALL_NAV_ITEMS)[]> = {
     "proposals",
     "reports",
     "attendance",
+    "leaves",
     "assistant",
     "team",
     "setup",
@@ -85,6 +89,7 @@ const ROLE_NAV_KEYS: Record<Role, (keyof typeof ALL_NAV_ITEMS)[]> = {
     "proposals",
     "reports",
     "attendance",
+    "leaves",
     "assistant",
     "setup",
   ],
@@ -109,6 +114,7 @@ const ROLE_NAV_KEYS: Record<Role, (keyof typeof ALL_NAV_ITEMS)[]> = {
     "proposals",
     "reports",
     "attendance",
+    "leaves",
     "assistant",
   ],
   member: [
@@ -128,6 +134,7 @@ const ROLE_NAV_KEYS: Record<Role, (keyof typeof ALL_NAV_ITEMS)[]> = {
     "documents",
     "reports",
     "attendance",
+    "leaves",
     "assistant",
   ],
 };

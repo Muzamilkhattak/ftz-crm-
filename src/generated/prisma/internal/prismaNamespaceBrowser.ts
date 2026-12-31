@@ -83,7 +83,11 @@ export const ModelName = {
   Invoice: 'Invoice',
   InvoiceItem: 'InvoiceItem',
   Payment: 'Payment',
-  DirectMessage: 'DirectMessage'
+  DirectMessage: 'DirectMessage',
+  Announcement: 'Announcement',
+  AnnouncementDismissal: 'AnnouncementDismissal',
+  LeaveRequest: 'LeaveRequest',
+  OfficeNetworkConfig: 'OfficeNetworkConfig'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -576,6 +580,62 @@ export const DirectMessageScalarFieldEnum = {
 } as const
 
 export type DirectMessageScalarFieldEnum = (typeof DirectMessageScalarFieldEnum)[keyof typeof DirectMessageScalarFieldEnum]
+
+
+export const AnnouncementScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  message: 'message',
+  priority: 'priority',
+  isActive: 'isActive',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AnnouncementScalarFieldEnum = (typeof AnnouncementScalarFieldEnum)[keyof typeof AnnouncementScalarFieldEnum]
+
+
+export const AnnouncementDismissalScalarFieldEnum = {
+  announcementId: 'announcementId',
+  userId: 'userId',
+  dismissedAt: 'dismissedAt'
+} as const
+
+export type AnnouncementDismissalScalarFieldEnum = (typeof AnnouncementDismissalScalarFieldEnum)[keyof typeof AnnouncementDismissalScalarFieldEnum]
+
+
+export const LeaveRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  daysCount: 'daysCount',
+  reason: 'reason',
+  status: 'status',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaveRequestScalarFieldEnum = (typeof LeaveRequestScalarFieldEnum)[keyof typeof LeaveRequestScalarFieldEnum]
+
+
+export const OfficeNetworkConfigScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  wifi1Label: 'wifi1Label',
+  wifi1Ip: 'wifi1Ip',
+  wifi2Label: 'wifi2Label',
+  wifi2Ip: 'wifi2Ip',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OfficeNetworkConfigScalarFieldEnum = (typeof OfficeNetworkConfigScalarFieldEnum)[keyof typeof OfficeNetworkConfigScalarFieldEnum]
 
 
 export const SortOrder = {

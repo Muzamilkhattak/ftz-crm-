@@ -139,6 +139,20 @@ export async function updateTeamUser(formData: FormData) {
   revalidateTeamPaths();
 }
 
+export async function updateTeamUserWithResult(formData: FormData): Promise<{
+  success?: boolean;
+  error?: string;
+}> {
+  try {
+    await updateTeamUser(formData);
+    return { success: true };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Failed to update user",
+    };
+  }
+}
+
 export async function toggleTeamUserBan(formData: FormData) {
   const { user } = await requireUser();
   assertAllowed(
@@ -179,6 +193,14 @@ export async function resetUserPassword(userId: string) {
   }
 
   try {
+    const target = await db.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, email: true },
+    });
+    if (!target) {
+      return { error: "User not found" };
+    }
+
     const tempPassword = `Ftz${randomBytes(5).toString("hex")}!`;
     const hashedPassword = await bcrypt.hash(tempPassword, 10);
 
@@ -190,7 +212,10 @@ export async function resetUserPassword(userId: string) {
     revalidateTeamPaths();
     return {
       success: true,
-      message: `Temporary password set: ${tempPassword}`,
+      tempPassword,
+      userName: target.name,
+      userEmail: target.email,
+      message: `Temporary password set for ${target.name}. Copy it now — it is shown only once.`,
     };
   } catch (err) {
     return {

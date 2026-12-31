@@ -14,11 +14,15 @@ import {
 } from "@/server/clients";
 import { db } from "@/server/db";
 import { CLIENT_FOLDERS, type ClientFolder } from "@/server/documents/folders";
-import { MAX_UPLOAD_BYTES, validateUploadMeta } from "@/server/documents/r2";
+import {
+  MAX_UPLOAD_BYTES,
+  sanitizeUploadExtension,
+  validateUploadMeta,
+} from "@/server/documents/r2";
 import { assertAllowed, canEditClients, type Role } from "@/server/permissions";
 import { requireUser } from "@/server/require-user";
 
-const ALLOWED_IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg"]);
+const ALLOWED_IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".webp"]);
 
 async function saveLogoFile(logoFile: FormDataEntryValue | null): Promise<string> {
   if (!(logoFile instanceof File) || logoFile.size === 0) return "";
@@ -27,7 +31,7 @@ async function saveLogoFile(logoFile: FormDataEntryValue | null): Promise<string
   }
   const ext = path.extname(logoFile.name).toLowerCase() || ".png";
   if (!ALLOWED_IMAGE_EXT.has(ext)) {
-    throw new Error("Logo must be PNG, JPG, WEBP, or SVG");
+    throw new Error("Logo must be PNG, JPG, or WEBP");
   }
   const fileName = `${randomUUID()}${ext}`;
   const uploadDir = path.join(process.cwd(), "public", "uploads", "clients");
@@ -253,7 +257,7 @@ export async function uploadClientFolderFileAction(formData: FormData) {
   const mimeType = file.type || "application/octet-stream";
   validateUploadMeta(mimeType, file.size);
 
-  const ext = path.extname(file.name).toLowerCase();
+  const ext = sanitizeUploadExtension(file.name, mimeType);
   const safeKey = `${randomUUID()}${ext}`;
   const uploadDir = path.join(
     process.cwd(),

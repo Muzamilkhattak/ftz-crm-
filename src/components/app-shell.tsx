@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import {
+  FaBars,
   FaBell,
   FaBriefcase,
+  FaBullhorn,
   FaCalendarDays,
+  FaCalendarMinus,
   FaChartLine,
   FaChevronLeft,
   FaChevronRight,
@@ -27,15 +30,30 @@ import {
   FaSquareCheck,
   FaTableCellsLarge,
   FaUsers,
+  FaVolumeHigh,
+  FaVolumeXmark,
+  FaXmark,
 } from "react-icons/fa6";
+import {
+  getNotificationTune,
+  initNotificationAudioUnlock,
+  isNotificationSoundEnabled,
+  playNotificationSound,
+  setNotificationSoundEnabled,
+  setNotificationTune,
+  type NotificationTune,
+} from "@/lib/notification-sound";
 import { getSidebarItems } from "@/lib/navigation";
 import type { Role } from "@/server/permissions";
 import { cn } from "@/lib/utils";
 import { CrmChatbot } from "@/components/chat/crm-chatbot";
 import { GlobalSearchBar } from "@/components/global-search-bar";
+import { AnnouncementPopup } from "@/components/announcements/announcement-popup";
+import { ShiftTimerChip } from "@/components/attendance/shift-timer-chip";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   dashboard: FaTableCellsLarge,
+  announcements: FaBullhorn,
   deals: FaChartLine,
   tasks: FaSquareCheck,
   myTasks: FaSquareCheck,
@@ -55,6 +73,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   proposals: FaFileLines,
   reports: FaFileExcel,
   attendance: FaSquareCheck,
+  leaves: FaCalendarMinus,
   assistant: FaBell,
   team: FaUsers,
   setup: FaGear,
@@ -78,8 +97,34 @@ export function AppShell({
   const router = useRouter();
   const { data: session } = useSession();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [liveUnread, setLiveUnread] = useState<number>(unreadNotifications);
   const [liveAvatar, setLiveAvatar] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundTune, setSoundTune] = useState<NotificationTune>("chime");
+  const [soundMenuOpen, setSoundMenuOpen] = useState(false);
+  const prevUnreadRef = useRef<number | null>(null);
+  const soundMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setSoundEnabled(isNotificationSoundEnabled());
+    setSoundTune(getNotificationTune());
+    return initNotificationAudioUnlock();
+  }, []);
+
+  useEffect(() => {
+    if (!soundMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (
+        soundMenuRef.current &&
+        !soundMenuRef.current.contains(e.target as Node)
+      ) {
+        setSoundMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [soundMenuOpen]);
 
   // Fetch avatar only ONCE on mount (cached across route clicks)
   useEffect(() => {
@@ -105,7 +150,15 @@ export function AppShell({
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (active && data && typeof data.count === "number") {
-            setLiveUnread(data.count);
+            const nextCount = data.count;
+            if (
+              prevUnreadRef.current !== null &&
+              nextCount > prevUnreadRef.current
+            ) {
+              playNotificationSound();
+            }
+            prevUnreadRef.current = nextCount;
+            setLiveUnread(nextCount);
           }
         })
         .catch(() => {});
@@ -131,7 +184,7 @@ export function AppShell({
       if (document.visibilityState === "visible") {
         loadUnread();
       }
-    }, 60_000);
+    }, 30_000);
 
     return () => {
       active = false;
@@ -173,12 +226,23 @@ export function AppShell({
                   : "/tasks/new";
 
   return (
-    <div className="flex min-h-screen">
-      {/* Sidebar */}
+    <div className="flex min-h-screen w-full max-w-full overflow-x-clip">
+      {/* Mobile Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[1px] md:hidden"
+        />
+      )}
+
+      {/* Sidebar (Slide-in drawer on mobile, fixed rail on desktop) */}
       <aside
         className={cn(
-          "fixed top-0 left-0 z-40 flex h-screen flex-col border-r bg-slate-900 shadow-2xl transition-all duration-300",
-          collapsed ? "w-20" : "w-72",
+          "fixed top-0 left-0 z-50 flex h-dvh flex-col border-r border-slate-800 bg-slate-900 shadow-2xl transition-transform duration-300 md:z-40 md:h-screen md:translate-x-0 md:transition-[width]",
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full",
+          "w-72",
+          collapsed ? "md:w-20" : "md:w-72",
         )}
       >
         {/* Logo/Brand Header - Fixed */}
@@ -195,8 +259,17 @@ export function AppShell({
             </div>
           )}
           <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-700/50 hover:text-white md:hidden"
+            aria-label="Close navigation menu"
+          >
+            <FaXmark className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
             onClick={() => setCollapsed(!collapsed)}
-            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-700/50 hover:text-white"
+            className="hidden rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-700/50 hover:text-white md:inline-flex"
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? (
@@ -271,6 +344,7 @@ export function AppShell({
                 <li key={item.key}>
                   <Link
                     href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
                     className={cn(
                       "group relative flex items-center gap-4 rounded-xl px-4 py-3.5 text-base font-medium transition-all duration-200",
                       isActive
@@ -321,78 +395,182 @@ export function AppShell({
             </div>
           </div>
         )}
-
-        {/* Mobile Bottom Navigation */}
-        <div className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-slate-700 bg-slate-900 p-2 shadow-2xl md:hidden">
-          <div className="flex w-full items-center justify-around">
-            {items.slice(0, 3).map((item) => {
-              const Icon = ICONS[item.key] || FaEllipsis;
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  className={cn(
-                    "flex flex-col items-center gap-1 rounded-xl px-4 py-2.5 transition-all",
-                    isActive
-                      ? "bg-blue-600 text-white shadow-lg"
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white",
-                  )}
-                >
-                  <Icon className="h-6 w-6" />
-                  <span className="text-xs font-medium">{item.label}</span>
-                </Link>
-              );
-            })}
-            <Link
-              href={thirdMobileItem.href}
-              className={cn(
-                "flex flex-col items-center gap-1 rounded-xl px-4 py-2.5 transition-all",
-                pathname === thirdMobileItem.href
-                  ? "bg-blue-600 text-white shadow-lg"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-white",
-              )}
-            >
-              <FaEllipsis className="h-6 w-6" />
-              <span className="text-xs font-medium">{thirdMobileItem.label}</span>
-            </Link>
-          </div>
-        </div>
       </aside>
+
+      {/* Mobile Bottom Navigation (outside aside so it stays visible) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-slate-700 bg-slate-900 px-1.5 py-1.5 shadow-2xl md:hidden"
+      >
+        <div className="flex w-full items-center justify-around">
+          {items.slice(0, 3).map((item) => {
+            const Icon = ICONS[item.key] || FaEllipsis;
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.key}
+                href={item.href}
+                className={cn(
+                  "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 transition-all",
+                  isActive
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-white",
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="max-w-full truncate text-[10px] font-medium">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+          <Link
+            href={thirdMobileItem.href}
+            className={cn(
+              "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 transition-all",
+              pathname === thirdMobileItem.href
+                ? "bg-blue-600 text-white shadow-sm"
+                : "text-slate-400 hover:bg-slate-800 hover:text-white",
+            )}
+          >
+            <FaShieldHalved className="h-4 w-4 shrink-0" />
+            <span className="max-w-full truncate text-[10px] font-medium">
+              {thirdMobileItem.label}
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-slate-300 transition-all hover:bg-slate-800 hover:text-white"
+            aria-label="Open full menu"
+          >
+            <FaBars className="h-4 w-4 shrink-0" />
+            <span className="text-[10px] font-medium">Menu</span>
+          </button>
+        </div>
+      </nav>
 
       {/* Main Content */}
       <main
         className={cn(
-          "flex-1 transition-all duration-300",
+          "min-w-0 flex-1 transition-all duration-300",
           collapsed ? "md:ml-20" : "md:ml-72",
         )}
       >
         {/* Modern Top Bar */}
         <div className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex h-16 items-center justify-between px-6">
+          <div className="flex h-16 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
             {/* Search Bar */}
-            <div className="flex flex-1 items-center gap-4">
-              <div className="md:hidden">
-                <button
-                  onClick={() => setCollapsed(!collapsed)}
-                  className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  <FaEllipsis className="h-6 w-6" />
-                </button>
-              </div>
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open navigation menu"
+                className="shrink-0 rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <FaBars className="h-5 w-5" />
+              </button>
               <GlobalSearchBar />
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+              {/* Live Shift Check-In Timer */}
+              <ShiftTimerChip />
+
+              {/* Notification Sound Toggle & Tune Selector */}
+              <div ref={soundMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setSoundMenuOpen((v) => !v)}
+                  title={
+                    soundEnabled
+                      ? `Notification sound: ON (${soundTune})`
+                      : "Notification sound: MUTED"
+                  }
+                  aria-label="Notification sound settings"
+                  className={cn(
+                    "rounded-xl p-2 sm:p-3 transition-all",
+                    soundEnabled
+                      ? "bg-blue-50 text-blue-600 hover:bg-blue-100"
+                      : "bg-slate-100 text-slate-400 hover:bg-slate-200",
+                  )}
+                >
+                  {soundEnabled ? (
+                    <FaVolumeHigh className="h-4 w-4 sm:h-5 sm:w-5" />
+                  ) : (
+                    <FaVolumeXmark className="h-4 w-4 sm:h-5 sm:w-5" />
+                  )}
+                </button>
+
+                {soundMenuOpen && (
+                  <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <div className="flex items-center justify-between px-2 py-1.5">
+                      <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Sound Tune
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !soundEnabled;
+                          setSoundEnabled(next);
+                          setNotificationSoundEnabled(next);
+                          if (next) playNotificationSound(soundTune, true);
+                        }}
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-[11px] font-bold transition",
+                          soundEnabled
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-slate-200 text-slate-600",
+                        )}
+                      >
+                        {soundEnabled ? "ON" : "OFF"}
+                      </button>
+                    </div>
+                    <div className="mt-1 space-y-1">
+                      {(
+                        [
+                          { id: "chime", label: "Apple Chime" },
+                          { id: "bell", label: "Glass Bell" },
+                          { id: "pop", label: "Soft Pop" },
+                        ] as const
+                      ).map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => {
+                            setSoundTune(t.id);
+                            setNotificationTune(t.id);
+                            setSoundEnabled(true);
+                            setNotificationSoundEnabled(true);
+                            playNotificationSound(t.id, true);
+                          }}
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition",
+                            soundTune === t.id && soundEnabled
+                              ? "bg-blue-50 text-blue-700"
+                              : "text-slate-700 hover:bg-slate-50",
+                          )}
+                        >
+                          <span>{t.label}</span>
+                          <span className="text-[10px] text-slate-400">
+                            Preview
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Notifications */}
               <Link
                 href="/notifications"
-                className="relative rounded-xl bg-slate-100 p-3 text-slate-700 transition-all hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="relative rounded-xl bg-slate-100 p-2 text-slate-700 transition-all hover:bg-slate-200 sm:p-3 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
-                <FaBell className="h-6 w-6" />
+                <FaBell className="h-4 w-4 sm:h-6 sm:w-6" />
                 {liveUnread > 0 && (
-                  <span className="absolute right-0 top-0 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white shadow-lg ring-2 ring-white dark:ring-slate-900">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-lg ring-2 ring-white sm:right-0 sm:top-0 sm:h-6 sm:w-6 sm:text-xs dark:ring-slate-900">
                     {liveUnread > 9 ? "9+" : liveUnread}
                   </span>
                 )}
@@ -401,9 +579,10 @@ export function AppShell({
               {/* New Button */}
               <Link
                 href={newButtonHref}
-                className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl"
+                aria-label="Create New"
+                className="flex items-center gap-2 rounded-xl bg-blue-600 p-2.5 font-semibold text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl sm:px-5 sm:py-2.5"
               >
-                <FaPlus className="h-5 w-5" />
+                <FaPlus className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span className="hidden md:inline">Create New</span>
               </Link>
             </div>
@@ -411,12 +590,15 @@ export function AppShell({
         </div>
 
         {/* Page Content */}
-        <div className="min-h-[calc(100vh-4rem)] bg-slate-50 p-6 dark:bg-slate-950">
+        <div className="min-h-[calc(100vh-4rem)] w-full max-w-full bg-slate-50 p-3 pb-24 sm:p-5 sm:pb-24 md:p-6 md:pb-8 dark:bg-slate-950">
           {children}
         </div>
 
         {/* AI Assistant */}
         <CrmChatbot />
+
+        {/* CEO Announcements Popup (shows automatically on login) */}
+        <AnnouncementPopup />
       </main>
     </div>
   );

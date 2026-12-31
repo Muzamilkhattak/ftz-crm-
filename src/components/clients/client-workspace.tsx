@@ -1033,12 +1033,20 @@ export function ClientWorkspace({
                   <FaChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <Link
-                href="/social-calendar"
-                className="text-xs font-bold text-blue-600 hover:underline"
-              >
-                Schedule New Post / Reel →
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/social-calendar?clientId=${client.id}&view=sheet`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+                >
+                  Open Task Sheet
+                </Link>
+                <Link
+                  href={`/social-calendar?clientId=${client.id}&view=calendar&builder=1`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
+                >
+                  Build Monthly Calendar →
+                </Link>
+              </div>
             </div>
 
             <div className="overflow-hidden rounded-xl border border-slate-200">

@@ -11,7 +11,24 @@ export interface OpenAIMessage {
   content: string;
 }
 
-export function buildSystemPrompt(userName: string, userRole: string, context: any): string {
+export interface CrmPromptContext {
+  taskCount: number;
+  myTasksCount: number;
+  clientCount: number;
+  projectCount: number;
+  meetingCount: number;
+  statusBreakdown?: string;
+  recentTasks: string[];
+  upcomingDeadlines?: string[];
+  upcomingMeetings?: string[];
+  recentClients: string[];
+}
+
+export function buildSystemPrompt(
+  userName: string,
+  userRole: string,
+  context: CrmPromptContext,
+): string {
   const roleDescription = {
     ceo: 'Chief Executive Officer with full organizational access',
     manager: 'Manager overseeing multiple teams and projects',
@@ -65,15 +82,15 @@ ${context.recentTasks.length > 0
 ⏰ UPCOMING DEADLINES (Next 7 Days):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-${context.upcomingDeadlines?.length > 0 
-  ? context.upcomingDeadlines.map((d: string, i: number) => `${i + 1}. ${d}`).join('\n') 
+${context.upcomingDeadlines && context.upcomingDeadlines.length > 0
+  ? context.upcomingDeadlines.map((d: string, i: number) => `${i + 1}. ${d}`).join('\n')
   : 'No deadlines in the next 7 days.'}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 📅 SCHEDULED MEETINGS (Next 7 Days):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-${context.upcomingMeetings?.length > 0
+${context.upcomingMeetings && context.upcomingMeetings.length > 0
   ? context.upcomingMeetings.map((m: string, i: number) => `${i + 1}. ${m}`).join('\n')
   : 'No meetings scheduled in the next 7 days.'}
 
@@ -90,13 +107,14 @@ ${context.recentClients.length > 0
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ALWAYS DO:
+✓ Format EVERY reply cleanly in modern Markdown: use concise ## headings, **bold** numbers/names, bullet points, and Markdown tables (| Col | Col |) whenever showing lists, stats, or comparisons
 ✓ Reference specific data from the sections above (exact titles, names, dates, numbers)
 ✓ When asked about "my tasks", reference the ${context.myTasksCount} tasks assigned to ${userName}
 ✓ When asked about meetings, provide details from the SCHEDULED MEETINGS section
 ✓ When asked about workload/status, use the TASK STATUS BREAKDOWN
-✓ Use professional formatting with bullet points, emojis (📋 ✅ ⚠️ 📅 👤 📊), and clear structure
-✓ Suggest actionable next steps when relevant
-✓ If no data exists, acknowledge it professionally and offer alternatives
+✓ Suggest actionable next steps / recommendations when relevant
+✓ Match the user's language naturally (English or Roman Urdu)
+✓ Remind users they can also ask you directly to: create/assign tasks, send messages to members, create proposals, generate monthly report docs, or pick the best performer of the month
 
 NEVER DO:
 ✗ Fabricate information not present in the data above
@@ -130,8 +148,9 @@ export async function* streamOpenAI(systemPrompt: string, userMessage: string): 
         yield content;
       }
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
     console.error('OpenAI streaming error:', error);
-    throw new Error(`OpenAI API error: ${error.message}`);
+    throw new Error(`OpenAI API error: ${msg}`);
   }
 }

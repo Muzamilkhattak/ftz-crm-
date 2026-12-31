@@ -15,7 +15,21 @@ function createPrismaClient() {
   return new PrismaClient({ adapter });
 }
 
-export const db = globalForPrisma.prisma ?? createPrismaClient();
+function getOrCreatePrismaClient(): PrismaClient {
+  const cached = globalForPrisma.prisma;
+  // Recreate cached client in dev if schema was regenerated with new models
+  if (
+    cached &&
+    "announcement" in cached &&
+    "leaveRequest" in cached &&
+    "officeNetworkConfig" in cached
+  ) {
+    return cached;
+  }
+  return createPrismaClient();
+}
+
+export const db = getOrCreatePrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = db;

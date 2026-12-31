@@ -274,6 +274,10 @@ export type UserWhereInput = {
   invoicesCreated?: Prisma.InvoiceListRelationFilter
   messagesSent?: Prisma.DirectMessageListRelationFilter
   messagesReceived?: Prisma.DirectMessageListRelationFilter
+  announcementsCreated?: Prisma.AnnouncementListRelationFilter
+  announcementDismissals?: Prisma.AnnouncementDismissalListRelationFilter
+  leavesRequested?: Prisma.LeaveRequestListRelationFilter
+  leavesDecided?: Prisma.LeaveRequestListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -318,6 +322,10 @@ export type UserOrderByWithRelationInput = {
   invoicesCreated?: Prisma.InvoiceOrderByRelationAggregateInput
   messagesSent?: Prisma.DirectMessageOrderByRelationAggregateInput
   messagesReceived?: Prisma.DirectMessageOrderByRelationAggregateInput
+  announcementsCreated?: Prisma.AnnouncementOrderByRelationAggregateInput
+  announcementDismissals?: Prisma.AnnouncementDismissalOrderByRelationAggregateInput
+  leavesRequested?: Prisma.LeaveRequestOrderByRelationAggregateInput
+  leavesDecided?: Prisma.LeaveRequestOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -365,6 +373,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   invoicesCreated?: Prisma.InvoiceListRelationFilter
   messagesSent?: Prisma.DirectMessageListRelationFilter
   messagesReceived?: Prisma.DirectMessageListRelationFilter
+  announcementsCreated?: Prisma.AnnouncementListRelationFilter
+  announcementDismissals?: Prisma.AnnouncementDismissalListRelationFilter
+  leavesRequested?: Prisma.LeaveRequestListRelationFilter
+  leavesDecided?: Prisma.LeaveRequestListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -446,6 +458,10 @@ export type UserCreateInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -489,6 +505,10 @@ export type UserUncheckedCreateInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUpdateInput = {
@@ -532,6 +552,10 @@ export type UserUpdateInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -575,6 +599,10 @@ export type UserUncheckedUpdateInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1144,6 +1172,64 @@ export type UserUpdateOneRequiredWithoutMessagesReceivedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMessagesReceivedInput, Prisma.UserUpdateWithoutMessagesReceivedInput>, Prisma.UserUncheckedUpdateWithoutMessagesReceivedInput>
 }
 
+export type UserCreateNestedOneWithoutAnnouncementsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementsCreatedInput, Prisma.UserUncheckedCreateWithoutAnnouncementsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAnnouncementsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAnnouncementsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementsCreatedInput, Prisma.UserUncheckedCreateWithoutAnnouncementsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAnnouncementsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutAnnouncementsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAnnouncementsCreatedInput, Prisma.UserUpdateWithoutAnnouncementsCreatedInput>, Prisma.UserUncheckedUpdateWithoutAnnouncementsCreatedInput>
+}
+
+export type UserCreateNestedOneWithoutAnnouncementDismissalsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementDismissalsInput, Prisma.UserUncheckedCreateWithoutAnnouncementDismissalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAnnouncementDismissalsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAnnouncementDismissalsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementDismissalsInput, Prisma.UserUncheckedCreateWithoutAnnouncementDismissalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAnnouncementDismissalsInput
+  upsert?: Prisma.UserUpsertWithoutAnnouncementDismissalsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAnnouncementDismissalsInput, Prisma.UserUpdateWithoutAnnouncementDismissalsInput>, Prisma.UserUncheckedUpdateWithoutAnnouncementDismissalsInput>
+}
+
+export type UserCreateNestedOneWithoutLeavesRequestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeavesRequestedInput, Prisma.UserUncheckedCreateWithoutLeavesRequestedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeavesRequestedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutLeavesDecidedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeavesDecidedInput, Prisma.UserUncheckedCreateWithoutLeavesDecidedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeavesDecidedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLeavesRequestedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeavesRequestedInput, Prisma.UserUncheckedCreateWithoutLeavesRequestedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeavesRequestedInput
+  upsert?: Prisma.UserUpsertWithoutLeavesRequestedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLeavesRequestedInput, Prisma.UserUpdateWithoutLeavesRequestedInput>, Prisma.UserUncheckedUpdateWithoutLeavesRequestedInput>
+}
+
+export type UserUpdateOneWithoutLeavesDecidedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeavesDecidedInput, Prisma.UserUncheckedCreateWithoutLeavesDecidedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeavesDecidedInput
+  upsert?: Prisma.UserUpsertWithoutLeavesDecidedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLeavesDecidedInput, Prisma.UserUpdateWithoutLeavesDecidedInput>, Prisma.UserUncheckedUpdateWithoutLeavesDecidedInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   name: string
@@ -1184,6 +1270,10 @@ export type UserCreateWithoutSessionsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1226,6 +1316,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1284,6 +1378,10 @@ export type UserUpdateWithoutSessionsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1326,6 +1424,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutLeadsTeamsInput = {
@@ -1368,6 +1470,10 @@ export type UserCreateWithoutLeadsTeamsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutLeadsTeamsInput = {
@@ -1410,6 +1516,10 @@ export type UserUncheckedCreateWithoutLeadsTeamsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutLeadsTeamsInput = {
@@ -1457,6 +1567,10 @@ export type UserCreateWithoutTeamInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutTeamInput = {
@@ -1499,6 +1613,10 @@ export type UserUncheckedCreateWithoutTeamInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutTeamInput = {
@@ -1562,6 +1680,10 @@ export type UserUpdateWithoutLeadsTeamsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeadsTeamsInput = {
@@ -1604,6 +1726,10 @@ export type UserUncheckedUpdateWithoutLeadsTeamsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutTeamInput = {
@@ -1681,6 +1807,10 @@ export type UserCreateWithoutOwnedClientsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutOwnedClientsInput = {
@@ -1723,6 +1853,10 @@ export type UserUncheckedCreateWithoutOwnedClientsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutOwnedClientsInput = {
@@ -1781,6 +1915,10 @@ export type UserUpdateWithoutOwnedClientsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedClientsInput = {
@@ -1823,6 +1961,10 @@ export type UserUncheckedUpdateWithoutOwnedClientsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutCreatedTasksInput = {
@@ -1865,6 +2007,10 @@ export type UserCreateWithoutCreatedTasksInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -1907,6 +2053,10 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -1954,6 +2104,10 @@ export type UserCreateWithoutAssignedTasksInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -1996,6 +2150,10 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -2043,6 +2201,10 @@ export type UserCreateWithoutReviewTasksInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutReviewTasksInput = {
@@ -2085,6 +2247,10 @@ export type UserUncheckedCreateWithoutReviewTasksInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutReviewTasksInput = {
@@ -2143,6 +2309,10 @@ export type UserUpdateWithoutCreatedTasksInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -2185,6 +2355,10 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUpsertWithoutAssignedTasksInput = {
@@ -2238,6 +2412,10 @@ export type UserUpdateWithoutAssignedTasksInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -2280,6 +2458,10 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUpsertWithoutReviewTasksInput = {
@@ -2333,6 +2515,10 @@ export type UserUpdateWithoutReviewTasksInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewTasksInput = {
@@ -2375,6 +2561,10 @@ export type UserUncheckedUpdateWithoutReviewTasksInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutTaskEventsInput = {
@@ -2417,6 +2607,10 @@ export type UserCreateWithoutTaskEventsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutTaskEventsInput = {
@@ -2459,6 +2653,10 @@ export type UserUncheckedCreateWithoutTaskEventsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutTaskEventsInput = {
@@ -2517,6 +2715,10 @@ export type UserUpdateWithoutTaskEventsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTaskEventsInput = {
@@ -2559,6 +2761,10 @@ export type UserUncheckedUpdateWithoutTaskEventsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutTaskMissesInput = {
@@ -2601,6 +2807,10 @@ export type UserCreateWithoutTaskMissesInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutTaskMissesInput = {
@@ -2643,6 +2853,10 @@ export type UserUncheckedCreateWithoutTaskMissesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutTaskMissesInput = {
@@ -2701,6 +2915,10 @@ export type UserUpdateWithoutTaskMissesInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTaskMissesInput = {
@@ -2743,6 +2961,10 @@ export type UserUncheckedUpdateWithoutTaskMissesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutTaskCommentsInput = {
@@ -2785,6 +3007,10 @@ export type UserCreateWithoutTaskCommentsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutTaskCommentsInput = {
@@ -2827,6 +3053,10 @@ export type UserUncheckedCreateWithoutTaskCommentsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutTaskCommentsInput = {
@@ -2885,6 +3115,10 @@ export type UserUpdateWithoutTaskCommentsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTaskCommentsInput = {
@@ -2927,6 +3161,10 @@ export type UserUncheckedUpdateWithoutTaskCommentsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutExtensionAskedInput = {
@@ -2969,6 +3207,10 @@ export type UserCreateWithoutExtensionAskedInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutExtensionAskedInput = {
@@ -3011,6 +3253,10 @@ export type UserUncheckedCreateWithoutExtensionAskedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutExtensionAskedInput = {
@@ -3058,6 +3304,10 @@ export type UserCreateWithoutExtensionDecidedInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutExtensionDecidedInput = {
@@ -3100,6 +3350,10 @@ export type UserUncheckedCreateWithoutExtensionDecidedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutExtensionDecidedInput = {
@@ -3158,6 +3412,10 @@ export type UserUpdateWithoutExtensionAskedInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExtensionAskedInput = {
@@ -3200,6 +3458,10 @@ export type UserUncheckedUpdateWithoutExtensionAskedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUpsertWithoutExtensionDecidedInput = {
@@ -3253,6 +3515,10 @@ export type UserUpdateWithoutExtensionDecidedInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExtensionDecidedInput = {
@@ -3295,6 +3561,10 @@ export type UserUncheckedUpdateWithoutExtensionDecidedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutRecurringAssignInput = {
@@ -3337,6 +3607,10 @@ export type UserCreateWithoutRecurringAssignInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutRecurringAssignInput = {
@@ -3379,6 +3653,10 @@ export type UserUncheckedCreateWithoutRecurringAssignInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutRecurringAssignInput = {
@@ -3426,6 +3704,10 @@ export type UserCreateWithoutRecurringReviewInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutRecurringReviewInput = {
@@ -3468,6 +3750,10 @@ export type UserUncheckedCreateWithoutRecurringReviewInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutRecurringReviewInput = {
@@ -3526,6 +3812,10 @@ export type UserUpdateWithoutRecurringAssignInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecurringAssignInput = {
@@ -3568,6 +3858,10 @@ export type UserUncheckedUpdateWithoutRecurringAssignInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUpsertWithoutRecurringReviewInput = {
@@ -3621,6 +3915,10 @@ export type UserUpdateWithoutRecurringReviewInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecurringReviewInput = {
@@ -3663,6 +3961,10 @@ export type UserUncheckedUpdateWithoutRecurringReviewInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutNotesInput = {
@@ -3705,6 +4007,10 @@ export type UserCreateWithoutNotesInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutNotesInput = {
@@ -3747,6 +4053,10 @@ export type UserUncheckedCreateWithoutNotesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutNotesInput = {
@@ -3805,6 +4115,10 @@ export type UserUpdateWithoutNotesInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotesInput = {
@@ -3847,6 +4161,10 @@ export type UserUncheckedUpdateWithoutNotesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutMeetingsCreatedInput = {
@@ -3889,6 +4207,10 @@ export type UserCreateWithoutMeetingsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutMeetingsCreatedInput = {
@@ -3931,6 +4253,10 @@ export type UserUncheckedCreateWithoutMeetingsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutMeetingsCreatedInput = {
@@ -3989,6 +4315,10 @@ export type UserUpdateWithoutMeetingsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMeetingsCreatedInput = {
@@ -4031,6 +4361,10 @@ export type UserUncheckedUpdateWithoutMeetingsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutMeetingSeatsInput = {
@@ -4073,6 +4407,10 @@ export type UserCreateWithoutMeetingSeatsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutMeetingSeatsInput = {
@@ -4115,6 +4453,10 @@ export type UserUncheckedCreateWithoutMeetingSeatsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutMeetingSeatsInput = {
@@ -4173,6 +4515,10 @@ export type UserUpdateWithoutMeetingSeatsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMeetingSeatsInput = {
@@ -4215,6 +4561,10 @@ export type UserUncheckedUpdateWithoutMeetingSeatsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutDocumentVersionsInput = {
@@ -4257,6 +4607,10 @@ export type UserCreateWithoutDocumentVersionsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutDocumentVersionsInput = {
@@ -4299,6 +4653,10 @@ export type UserUncheckedCreateWithoutDocumentVersionsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutDocumentVersionsInput = {
@@ -4357,6 +4715,10 @@ export type UserUpdateWithoutDocumentVersionsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDocumentVersionsInput = {
@@ -4399,6 +4761,10 @@ export type UserUncheckedUpdateWithoutDocumentVersionsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutProposalsInput = {
@@ -4441,6 +4807,10 @@ export type UserCreateWithoutProposalsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutProposalsInput = {
@@ -4483,6 +4853,10 @@ export type UserUncheckedCreateWithoutProposalsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutProposalsInput = {
@@ -4541,6 +4915,10 @@ export type UserUpdateWithoutProposalsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProposalsInput = {
@@ -4583,6 +4961,10 @@ export type UserUncheckedUpdateWithoutProposalsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -4625,6 +5007,10 @@ export type UserCreateWithoutNotificationsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -4667,6 +5053,10 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -4725,6 +5115,10 @@ export type UserUpdateWithoutNotificationsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -4767,6 +5161,10 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -4809,6 +5207,10 @@ export type UserCreateWithoutAuditLogsInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -4851,6 +5253,10 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -4909,6 +5315,10 @@ export type UserUpdateWithoutAuditLogsInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -4951,6 +5361,10 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutProjectsCreatedInput = {
@@ -4993,6 +5407,10 @@ export type UserCreateWithoutProjectsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutProjectsCreatedInput = {
@@ -5035,6 +5453,10 @@ export type UserUncheckedCreateWithoutProjectsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutProjectsCreatedInput = {
@@ -5093,6 +5515,10 @@ export type UserUpdateWithoutProjectsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsCreatedInput = {
@@ -5135,6 +5561,10 @@ export type UserUncheckedUpdateWithoutProjectsCreatedInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutProjectMembersInput = {
@@ -5177,6 +5607,10 @@ export type UserCreateWithoutProjectMembersInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutProjectMembersInput = {
@@ -5219,6 +5653,10 @@ export type UserUncheckedCreateWithoutProjectMembersInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutProjectMembersInput = {
@@ -5277,6 +5715,10 @@ export type UserUpdateWithoutProjectMembersInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectMembersInput = {
@@ -5319,6 +5761,10 @@ export type UserUncheckedUpdateWithoutProjectMembersInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutAttendancesInput = {
@@ -5361,6 +5807,10 @@ export type UserCreateWithoutAttendancesInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutAttendancesInput = {
@@ -5403,6 +5853,10 @@ export type UserUncheckedCreateWithoutAttendancesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutAttendancesInput = {
@@ -5461,6 +5915,10 @@ export type UserUpdateWithoutAttendancesInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttendancesInput = {
@@ -5503,6 +5961,10 @@ export type UserUncheckedUpdateWithoutAttendancesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutTimeEntriesInput = {
@@ -5545,6 +6007,10 @@ export type UserCreateWithoutTimeEntriesInput = {
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutTimeEntriesInput = {
@@ -5587,6 +6053,10 @@ export type UserUncheckedCreateWithoutTimeEntriesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutTimeEntriesInput = {
@@ -5645,6 +6115,10 @@ export type UserUpdateWithoutTimeEntriesInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTimeEntriesInput = {
@@ -5687,6 +6161,10 @@ export type UserUncheckedUpdateWithoutTimeEntriesInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutInvoicesCreatedInput = {
@@ -5729,6 +6207,10 @@ export type UserCreateWithoutInvoicesCreatedInput = {
   timeEntries?: Prisma.TimeEntryCreateNestedManyWithoutUserInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutInvoicesCreatedInput = {
@@ -5771,6 +6253,10 @@ export type UserUncheckedCreateWithoutInvoicesCreatedInput = {
   timeEntries?: Prisma.TimeEntryUncheckedCreateNestedManyWithoutUserInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutInvoicesCreatedInput = {
@@ -5829,6 +6315,10 @@ export type UserUpdateWithoutInvoicesCreatedInput = {
   timeEntries?: Prisma.TimeEntryUpdateManyWithoutUserNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvoicesCreatedInput = {
@@ -5871,6 +6361,10 @@ export type UserUncheckedUpdateWithoutInvoicesCreatedInput = {
   timeEntries?: Prisma.TimeEntryUncheckedUpdateManyWithoutUserNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserCreateWithoutMessagesSentInput = {
@@ -5913,6 +6407,10 @@ export type UserCreateWithoutMessagesSentInput = {
   timeEntries?: Prisma.TimeEntryCreateNestedManyWithoutUserInput
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutMessagesSentInput = {
@@ -5955,6 +6453,10 @@ export type UserUncheckedCreateWithoutMessagesSentInput = {
   timeEntries?: Prisma.TimeEntryUncheckedCreateNestedManyWithoutUserInput
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutMessagesSentInput = {
@@ -6002,6 +6504,10 @@ export type UserCreateWithoutMessagesReceivedInput = {
   timeEntries?: Prisma.TimeEntryCreateNestedManyWithoutUserInput
   invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserUncheckedCreateWithoutMessagesReceivedInput = {
@@ -6044,6 +6550,10 @@ export type UserUncheckedCreateWithoutMessagesReceivedInput = {
   timeEntries?: Prisma.TimeEntryUncheckedCreateNestedManyWithoutUserInput
   invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
   messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
 }
 
 export type UserCreateOrConnectWithoutMessagesReceivedInput = {
@@ -6102,6 +6612,10 @@ export type UserUpdateWithoutMessagesSentInput = {
   timeEntries?: Prisma.TimeEntryUpdateManyWithoutUserNestedInput
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMessagesSentInput = {
@@ -6144,6 +6658,10 @@ export type UserUncheckedUpdateWithoutMessagesSentInput = {
   timeEntries?: Prisma.TimeEntryUncheckedUpdateManyWithoutUserNestedInput
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUpsertWithoutMessagesReceivedInput = {
@@ -6197,6 +6715,10 @@ export type UserUpdateWithoutMessagesReceivedInput = {
   timeEntries?: Prisma.TimeEntryUpdateManyWithoutUserNestedInput
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMessagesReceivedInput = {
@@ -6239,6 +6761,810 @@ export type UserUncheckedUpdateWithoutMessagesReceivedInput = {
   timeEntries?: Prisma.TimeEntryUncheckedUpdateManyWithoutUserNestedInput
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+}
+
+export type UserCreateWithoutAnnouncementsCreatedInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  leadsTeams?: Prisma.TeamCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
+}
+
+export type UserUncheckedCreateWithoutAnnouncementsCreatedInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  teamId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  leadsTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventUncheckedCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissUncheckedCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingUncheckedCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionUncheckedCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryUncheckedCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
+}
+
+export type UserCreateOrConnectWithoutAnnouncementsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementsCreatedInput, Prisma.UserUncheckedCreateWithoutAnnouncementsCreatedInput>
+}
+
+export type UserUpsertWithoutAnnouncementsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAnnouncementsCreatedInput, Prisma.UserUncheckedUpdateWithoutAnnouncementsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementsCreatedInput, Prisma.UserUncheckedCreateWithoutAnnouncementsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAnnouncementsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAnnouncementsCreatedInput, Prisma.UserUncheckedUpdateWithoutAnnouncementsCreatedInput>
+}
+
+export type UserUpdateWithoutAnnouncementsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  leadsTeams?: Prisma.TeamUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAnnouncementsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  leadsTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUncheckedUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUncheckedUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUncheckedUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUncheckedUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUncheckedUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUncheckedUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUncheckedUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+}
+
+export type UserCreateWithoutAnnouncementDismissalsInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  leadsTeams?: Prisma.TeamCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
+}
+
+export type UserUncheckedCreateWithoutAnnouncementDismissalsInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  teamId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  leadsTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventUncheckedCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissUncheckedCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingUncheckedCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionUncheckedCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryUncheckedCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
+}
+
+export type UserCreateOrConnectWithoutAnnouncementDismissalsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementDismissalsInput, Prisma.UserUncheckedCreateWithoutAnnouncementDismissalsInput>
+}
+
+export type UserUpsertWithoutAnnouncementDismissalsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAnnouncementDismissalsInput, Prisma.UserUncheckedUpdateWithoutAnnouncementDismissalsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAnnouncementDismissalsInput, Prisma.UserUncheckedCreateWithoutAnnouncementDismissalsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAnnouncementDismissalsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAnnouncementDismissalsInput, Prisma.UserUncheckedUpdateWithoutAnnouncementDismissalsInput>
+}
+
+export type UserUpdateWithoutAnnouncementDismissalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  leadsTeams?: Prisma.TeamUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAnnouncementDismissalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  leadsTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUncheckedUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUncheckedUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUncheckedUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUncheckedUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUncheckedUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUncheckedUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUncheckedUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+}
+
+export type UserCreateWithoutLeavesRequestedInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  leadsTeams?: Prisma.TeamCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestCreateNestedManyWithoutDecidedByInput
+}
+
+export type UserUncheckedCreateWithoutLeavesRequestedInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  teamId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  leadsTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventUncheckedCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissUncheckedCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingUncheckedCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionUncheckedCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryUncheckedCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDecidedByInput
+}
+
+export type UserCreateOrConnectWithoutLeavesRequestedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeavesRequestedInput, Prisma.UserUncheckedCreateWithoutLeavesRequestedInput>
+}
+
+export type UserCreateWithoutLeavesDecidedInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  leadsTeams?: Prisma.TeamCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLeavesDecidedInput = {
+  id?: string
+  name: string
+  email: string
+  password?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  jobTitle?: string | null
+  teamId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  leadsTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeadInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  reviewTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutReviewerInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedClients?: Prisma.ClientUncheckedCreateNestedManyWithoutOwnerInput
+  taskEvents?: Prisma.TaskEventUncheckedCreateNestedManyWithoutActorInput
+  taskMisses?: Prisma.TaskMissUncheckedCreateNestedManyWithoutAssigneeInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedCreateNestedManyWithoutDecidedByInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  recurringReview?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutReviewerInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutAuthorInput
+  meetingsCreated?: Prisma.MeetingUncheckedCreateNestedManyWithoutCreatedByInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedCreateNestedManyWithoutUserInput
+  documentVersions?: Prisma.DocumentVersionUncheckedCreateNestedManyWithoutUploadedByInput
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutCreatedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectMembers?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  timeEntries?: Prisma.TimeEntryUncheckedCreateNestedManyWithoutUserInput
+  invoicesCreated?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  messagesReceived?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutRecipientInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutCreatedByInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedCreateNestedManyWithoutUserInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLeavesDecidedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeavesDecidedInput, Prisma.UserUncheckedCreateWithoutLeavesDecidedInput>
+}
+
+export type UserUpsertWithoutLeavesRequestedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLeavesRequestedInput, Prisma.UserUncheckedUpdateWithoutLeavesRequestedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeavesRequestedInput, Prisma.UserUncheckedCreateWithoutLeavesRequestedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLeavesRequestedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLeavesRequestedInput, Prisma.UserUncheckedUpdateWithoutLeavesRequestedInput>
+}
+
+export type UserUpdateWithoutLeavesRequestedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  leadsTeams?: Prisma.TeamUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLeavesRequestedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  leadsTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUncheckedUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUncheckedUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUncheckedUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUncheckedUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUncheckedUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUncheckedUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUncheckedUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+}
+
+export type UserUpsertWithoutLeavesDecidedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLeavesDecidedInput, Prisma.UserUncheckedUpdateWithoutLeavesDecidedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeavesDecidedInput, Prisma.UserUncheckedCreateWithoutLeavesDecidedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLeavesDecidedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLeavesDecidedInput, Prisma.UserUncheckedUpdateWithoutLeavesDecidedInput>
+}
+
+export type UserUpdateWithoutLeavesDecidedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  leadsTeams?: Prisma.TeamUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLeavesDecidedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  leadsTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeadNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  reviewTasks?: Prisma.TaskUncheckedUpdateManyWithoutReviewerNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedClients?: Prisma.ClientUncheckedUpdateManyWithoutOwnerNestedInput
+  taskEvents?: Prisma.TaskEventUncheckedUpdateManyWithoutActorNestedInput
+  taskMisses?: Prisma.TaskMissUncheckedUpdateManyWithoutAssigneeNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  extensionAsked?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  extensionDecided?: Prisma.ExtensionRequestUncheckedUpdateManyWithoutDecidedByNestedInput
+  recurringAssign?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  recurringReview?: Prisma.RecurringRuleUncheckedUpdateManyWithoutReviewerNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutAuthorNestedInput
+  meetingsCreated?: Prisma.MeetingUncheckedUpdateManyWithoutCreatedByNestedInput
+  meetingSeats?: Prisma.MeetingAttendeeUncheckedUpdateManyWithoutUserNestedInput
+  documentVersions?: Prisma.DocumentVersionUncheckedUpdateManyWithoutUploadedByNestedInput
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutCreatedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectMembers?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  timeEntries?: Prisma.TimeEntryUncheckedUpdateManyWithoutUserNestedInput
+  invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyTeamInput = {
@@ -6296,6 +7622,10 @@ export type UserUpdateWithoutTeamInput = {
   invoicesCreated?: Prisma.InvoiceUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamInput = {
@@ -6338,6 +7668,10 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   invoicesCreated?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
   messagesSent?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
   messagesReceived?: Prisma.DirectMessageUncheckedUpdateManyWithoutRecipientNestedInput
+  announcementsCreated?: Prisma.AnnouncementUncheckedUpdateManyWithoutCreatedByNestedInput
+  announcementDismissals?: Prisma.AnnouncementDismissalUncheckedUpdateManyWithoutUserNestedInput
+  leavesRequested?: Prisma.LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+  leavesDecided?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutTeamInput = {
@@ -6388,6 +7722,10 @@ export type UserCountOutputType = {
   invoicesCreated: number
   messagesSent: number
   messagesReceived: number
+  announcementsCreated: number
+  announcementDismissals: number
+  leavesRequested: number
+  leavesDecided: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6418,6 +7756,10 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   invoicesCreated?: boolean | UserCountOutputTypeCountInvoicesCreatedArgs
   messagesSent?: boolean | UserCountOutputTypeCountMessagesSentArgs
   messagesReceived?: boolean | UserCountOutputTypeCountMessagesReceivedArgs
+  announcementsCreated?: boolean | UserCountOutputTypeCountAnnouncementsCreatedArgs
+  announcementDismissals?: boolean | UserCountOutputTypeCountAnnouncementDismissalsArgs
+  leavesRequested?: boolean | UserCountOutputTypeCountLeavesRequestedArgs
+  leavesDecided?: boolean | UserCountOutputTypeCountLeavesDecidedArgs
 }
 
 /**
@@ -6619,6 +7961,34 @@ export type UserCountOutputTypeCountMessagesReceivedArgs<ExtArgs extends runtime
   where?: Prisma.DirectMessageWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAnnouncementsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnnouncementWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAnnouncementDismissalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnnouncementDismissalWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLeavesRequestedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLeavesDecidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveRequestWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -6662,6 +8032,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   invoicesCreated?: boolean | Prisma.User$invoicesCreatedArgs<ExtArgs>
   messagesSent?: boolean | Prisma.User$messagesSentArgs<ExtArgs>
   messagesReceived?: boolean | Prisma.User$messagesReceivedArgs<ExtArgs>
+  announcementsCreated?: boolean | Prisma.User$announcementsCreatedArgs<ExtArgs>
+  announcementDismissals?: boolean | Prisma.User$announcementDismissalsArgs<ExtArgs>
+  leavesRequested?: boolean | Prisma.User$leavesRequestedArgs<ExtArgs>
+  leavesDecided?: boolean | Prisma.User$leavesDecidedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -6745,6 +8119,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   invoicesCreated?: boolean | Prisma.User$invoicesCreatedArgs<ExtArgs>
   messagesSent?: boolean | Prisma.User$messagesSentArgs<ExtArgs>
   messagesReceived?: boolean | Prisma.User$messagesReceivedArgs<ExtArgs>
+  announcementsCreated?: boolean | Prisma.User$announcementsCreatedArgs<ExtArgs>
+  announcementDismissals?: boolean | Prisma.User$announcementDismissalsArgs<ExtArgs>
+  leavesRequested?: boolean | Prisma.User$leavesRequestedArgs<ExtArgs>
+  leavesDecided?: boolean | Prisma.User$leavesDecidedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6785,6 +8163,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     invoicesCreated: Prisma.$InvoicePayload<ExtArgs>[]
     messagesSent: Prisma.$DirectMessagePayload<ExtArgs>[]
     messagesReceived: Prisma.$DirectMessagePayload<ExtArgs>[]
+    announcementsCreated: Prisma.$AnnouncementPayload<ExtArgs>[]
+    announcementDismissals: Prisma.$AnnouncementDismissalPayload<ExtArgs>[]
+    leavesRequested: Prisma.$LeaveRequestPayload<ExtArgs>[]
+    leavesDecided: Prisma.$LeaveRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7222,6 +8604,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   invoicesCreated<T extends Prisma.User$invoicesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoicesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   messagesSent<T extends Prisma.User$messagesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$messagesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DirectMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   messagesReceived<T extends Prisma.User$messagesReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$messagesReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DirectMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  announcementsCreated<T extends Prisma.User$announcementsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$announcementsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnouncementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  announcementDismissals<T extends Prisma.User$announcementDismissalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$announcementDismissalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnouncementDismissalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  leavesRequested<T extends Prisma.User$leavesRequestedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leavesRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  leavesDecided<T extends Prisma.User$leavesDecidedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leavesDecidedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8329,6 +9715,102 @@ export type User$messagesReceivedArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.DirectMessageScalarFieldEnum | Prisma.DirectMessageScalarFieldEnum[]
+}
+
+/**
+ * User.announcementsCreated
+ */
+export type User$announcementsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Announcement
+   */
+  select?: Prisma.AnnouncementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Announcement
+   */
+  omit?: Prisma.AnnouncementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnnouncementInclude<ExtArgs> | null
+  where?: Prisma.AnnouncementWhereInput
+  orderBy?: Prisma.AnnouncementOrderByWithRelationInput | Prisma.AnnouncementOrderByWithRelationInput[]
+  cursor?: Prisma.AnnouncementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnnouncementScalarFieldEnum | Prisma.AnnouncementScalarFieldEnum[]
+}
+
+/**
+ * User.announcementDismissals
+ */
+export type User$announcementDismissalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnnouncementDismissal
+   */
+  select?: Prisma.AnnouncementDismissalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AnnouncementDismissal
+   */
+  omit?: Prisma.AnnouncementDismissalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnnouncementDismissalInclude<ExtArgs> | null
+  where?: Prisma.AnnouncementDismissalWhereInput
+  orderBy?: Prisma.AnnouncementDismissalOrderByWithRelationInput | Prisma.AnnouncementDismissalOrderByWithRelationInput[]
+  cursor?: Prisma.AnnouncementDismissalWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnnouncementDismissalScalarFieldEnum | Prisma.AnnouncementDismissalScalarFieldEnum[]
+}
+
+/**
+ * User.leavesRequested
+ */
+export type User$leavesRequestedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveRequest
+   */
+  select?: Prisma.LeaveRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveRequest
+   */
+  omit?: Prisma.LeaveRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveRequestInclude<ExtArgs> | null
+  where?: Prisma.LeaveRequestWhereInput
+  orderBy?: Prisma.LeaveRequestOrderByWithRelationInput | Prisma.LeaveRequestOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveRequestScalarFieldEnum | Prisma.LeaveRequestScalarFieldEnum[]
+}
+
+/**
+ * User.leavesDecided
+ */
+export type User$leavesDecidedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveRequest
+   */
+  select?: Prisma.LeaveRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveRequest
+   */
+  omit?: Prisma.LeaveRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveRequestInclude<ExtArgs> | null
+  where?: Prisma.LeaveRequestWhereInput
+  orderBy?: Prisma.LeaveRequestOrderByWithRelationInput | Prisma.LeaveRequestOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveRequestScalarFieldEnum | Prisma.LeaveRequestScalarFieldEnum[]
 }
 
 /**

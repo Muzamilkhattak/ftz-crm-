@@ -3,16 +3,18 @@ import Link from "next/link";
 import {
   FaBriefcase,
   FaCalendarDays,
+  FaCalendarPlus,
   FaCheck,
   FaClock,
-  FaPlus,
   FaShareNodes,
+  FaTable,
 } from "react-icons/fa6";
 import { AppShell } from "@/components/app-shell";
 import {
   SmmPipelineBoard,
   type SmmPipelineTask,
 } from "@/components/smm/smm-pipeline";
+import { isSocialOrManagement } from "@/lib/smm";
 import { db } from "@/server/db";
 import type { Role } from "@/server/permissions";
 import { requireUser } from "@/server/require-user";
@@ -28,6 +30,8 @@ const ALLOWED_STAGES = new Set([
 async function moveSmmStageAction(input: { taskId: string; stage: string }) {
   "use server";
   const { user } = await requireUser();
+  const role = user.role as Role;
+  const isSmmOrMgmt = isSocialOrManagement({ role, jobTitle: user.jobTitle });
   const { taskId, stage } = input;
   if (!taskId || !ALLOWED_STAGES.has(stage)) {
     throw new Error("Invalid stage");
@@ -38,6 +42,24 @@ async function moveSmmStageAction(input: { taskId: string; stage: string }) {
       where: { id: taskId },
       select: { title: true, assigneeId: true, reviewerId: true, createdById: true },
     });
+
+    const isParticipant =
+      task.assigneeId === user.id ||
+      task.reviewerId === user.id ||
+      task.createdById === user.id;
+
+    if (!isSmmOrMgmt && !isParticipant) {
+      throw new Error("Not authorized to move this post stage");
+    }
+
+    if (
+      stage === "APPROVED" &&
+      task.assigneeId === user.id &&
+      role !== "ceo" &&
+      role !== "manager"
+    ) {
+      throw new Error("You cannot self-approve a post assigned to you");
+    }
 
     await tx.task.update({
       where: { id: taskId },
@@ -82,11 +104,9 @@ async function moveSmmStageAction(input: { taskId: string; stage: string }) {
 export default async function SmmDashboardPage() {
   const { user } = await requireUser();
   const role = user.role as Role;
-  const isManagement =
-    role === "ceo" ||
-    role === "manager" ||
-    role === "team_lead" ||
-    (user.jobTitle ?? "").toLowerCase().includes("social");
+  const isManagement = isSocialOrManagement({ role, jobTitle: user.jobTitle });
+  const canOpenClientOverview =
+    role === "ceo" || role === "manager" || role === "team_lead";
 
   const socialTypes = ["POST", "REEL", "EDIT", "SHOOT"] as (
     | "POST"
@@ -130,6 +150,7 @@ export default async function SmmDashboardPage() {
     db.task.findMany({
       where: {
         type: { in: socialTypes },
+        status: { not: "CANCELLED" },
         ...(isManagement
           ? {}
           : { OR: [{ assigneeId: user.id }, { createdById: user.id }] }),
@@ -185,13 +206,22 @@ export default async function SmmDashboardPage() {
               Pipeline: Post Task → Editing Phase → Review → Revision → Approved / Completed
             </p>
           </div>
-          <Link
-            href="/social-calendar"
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white shadow-md hover:bg-blue-700"
-          >
-            <FaPlus className="h-4 w-4" />
-            Plan New Post
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/social-calendar?view=sheet"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-800 shadow-sm hover:border-blue-300 hover:bg-blue-50"
+            >
+              <FaTable className="h-4 w-4 text-blue-600" />
+              Daily Task Sheet
+            </Link>
+            <Link
+              href="/social-calendar?view=calendar&builder=1"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white shadow-md hover:bg-blue-700"
+            >
+              <FaCalendarPlus className="h-4 w-4" />
+              Build Monthly Calendar
+            </Link>
+          </div>
         </div>
 
         {/* KPI Cards */}
@@ -259,34 +289,67 @@ export default async function SmmDashboardPage() {
               {assignedClients.map((c) => {
                 const logoUrl = c.documents[0]?.externalUrl ?? null;
                 return (
-                  <Link
+                  <div
                     key={c.id}
-                    href={`/clients/${c.id}`}
-                    className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-blue-300 hover:shadow-md"
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-blue-300 hover:shadow-md"
                   >
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
-                      {logoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={logoUrl}
-                          alt={`${c.company} logo`}
-                          className="h-full w-full object-contain"
-                        />
-                      ) : (
-                        <span className="text-lg font-bold text-blue-600">
-                          {c.company.slice(0, 2).toUpperCase()}
-                        </span>
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                        {logoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={logoUrl}
+                            alt={`${c.company} logo`}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <span className="text-lg font-bold text-blue-600">
+                            {c.company.slice(0, 2).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-bold text-slate-900">
+                          {c.company}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {c.industry ?? c.status}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+                      <Link
+                        href={`/social-calendar?clientId=${c.id}&view=calendar`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100"
+                      >
+                        <FaCalendarDays className="h-3 w-3" />
+                        Calendar
+                      </Link>
+                      <Link
+                        href={`/social-calendar?clientId=${c.id}&view=sheet`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <FaTable className="h-3 w-3" />
+                        Task Sheet
+                      </Link>
+                      <Link
+                        href={`/social-calendar?clientId=${c.id}&view=calendar&builder=1`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-purple-50 px-2.5 py-1.5 text-[11px] font-bold text-purple-700 hover:bg-purple-100"
+                      >
+                        <FaCalendarPlus className="h-3 w-3" />
+                        Build Month
+                      </Link>
+                      {canOpenClientOverview && (
+                        <Link
+                          href={`/clients/${c.id}`}
+                          className="ml-auto text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline"
+                        >
+                          Client →
+                        </Link>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-bold text-slate-900">
-                        {c.company}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        {c.industry ?? c.status}
-                      </div>
-                    </div>
-                  </Link>
+                  </div>
                 );
               })}
             </div>

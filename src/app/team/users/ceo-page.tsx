@@ -3,18 +3,25 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  FaCheck,
   FaCircleExclamation,
+  FaCopy,
+  FaEye,
+  FaEyeSlash,
+  FaKey,
   FaPen,
   FaPlus,
   FaRotateLeft,
   FaTrash,
+  FaXmark,
 } from 'react-icons/fa6';
-import { UserEditModal } from '@/components/user-edit-modal';
+import { PasswordField } from '@/components/password-field';
+import { UserEditModal, type UserEditPayload } from '@/components/user-edit-modal';
 import {
   createTeamUserWithResult,
   resetUserPassword,
   deleteUser,
-  updateTeamUser,
+  updateTeamUserWithResult,
 } from './actions';
 
 interface User {
@@ -34,6 +41,12 @@ interface Team {
   name: string;
 }
 
+interface ResetPopupData {
+  userName: string;
+  userEmail: string;
+  tempPassword: string;
+}
+
 export function CEOUserDashboard({
   users,
   teams,
@@ -44,11 +57,18 @@ export function CEOUserDashboard({
   currentUserId: string;
 }) {
   const router = useRouter();
-  const [selectedUser, setSelectedUser] = useState<(User & { password?: string }) | null>(null);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [newUserPassword, setNewUserPassword] = useState('');
   const [addingUser, setAddingUser] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [resetPopup, setResetPopup] = useState<ResetPopupData | null>(null);
+  const [resetVisible, setResetVisible] = useState(true);
+  const [copiedMode, setCopiedMode] = useState<'password' | 'details' | null>(null);
 
   const handleAddUser = async (formData: FormData) => {
     setAddingUser(true);
@@ -56,76 +76,124 @@ export function CEOUserDashboard({
     try {
       const result = await createTeamUserWithResult(formData);
       if (result.success) {
-        setMessage({ type: 'success', text: 'New team member created successfully' });
+        setMessage({
+          type: 'success',
+          text: 'New team member created successfully.',
+        });
+        setNewUserPassword('');
         setShowAddForm(false);
         router.refresh();
       } else {
-        setMessage({ type: 'error', text: result.error || 'Failed to add user' });
+        setMessage({
+          type: 'error',
+          text: result.error || 'Failed to add user',
+        });
       }
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to add user',
+      });
     } finally {
       setAddingUser(false);
     }
   };
 
-  const handleEditClick = async (user: User) => {
-    // For now, we'll store a placeholder since passwords are hashed
-    // In production, you might want to fetch actual password from server
-    setSelectedUser({
-      ...user,
-      password: undefined, // Passwords are hashed, so we can't retrieve them
-    });
-  };
-
-  const handleResetPassword = async (userId: string) => {
-    if (!confirm('Reset password for this user? They will need to log in with the temporary password.')) {
+  const handleResetPassword = async (user: User) => {
+    if (
+      !confirm(
+        `Reset password for ${user.name}? A new temporary password will be generated and shown once so you can copy and share it.`,
+      )
+    ) {
       return;
     }
 
-    setLoading(userId);
+    setLoading(user.id);
+    setMessage(null);
     try {
-      const result = await resetUserPassword(userId);
-      if (result.success) {
-        setMessage({
-          type: 'success',
-          text: result.message || 'Password reset instructions sent.',
+      const result = await resetUserPassword(user.id);
+      if (result.success && result.tempPassword) {
+        setResetPopup({
+          userName: result.userName || user.name,
+          userEmail: result.userEmail || user.email,
+          tempPassword: result.tempPassword,
         });
+        setResetVisible(true);
+        setCopiedMode(null);
         router.refresh();
       } else {
-        setMessage({ type: 'error', text: result.error || 'Failed to reset password' });
+        setMessage({
+          type: 'error',
+          text: result.error || 'Failed to reset password',
+        });
       }
-    } catch (error) {
-      setMessage({ type: 'error', text: 'An error occurred' });
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'An error occurred',
+      });
     } finally {
       setLoading(null);
     }
   };
 
+  async function copyResetText(mode: 'password' | 'details') {
+    if (!resetPopup) return;
+    const text =
+      mode === 'password'
+        ? resetPopup.tempPassword
+        : `Name: ${resetPopup.userName}\nEmail: ${resetPopup.userEmail}\nTemporary Password: ${resetPopup.tempPassword}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMode(mode);
+      setTimeout(() => setCopiedMode(null), 2000);
+    } catch {
+      setMessage({
+        type: 'error',
+        text: 'Clipboard copy blocked by browser. Please select and copy manually.',
+      });
+    }
+  }
+
   const handleDeleteUser = async (userId: string) => {
-    if (!confirm('PERMANENTLY delete this user from the database? Their clients, tasks, and files will be reassigned to you. This cannot be undone.')) {
+    if (
+      !confirm(
+        'PERMANENTLY delete this user from the database? Their clients, tasks, and files will be reassigned to you. This cannot be undone.',
+      )
+    ) {
       return;
     }
 
     setLoading(userId);
+    setMessage(null);
     try {
       const result = await deleteUser(userId);
       if (result.success) {
         setMessage({ type: 'success', text: 'User deleted successfully' });
         router.refresh();
       } else {
-        setMessage({ type: 'error', text: result.error || 'Failed to delete user' });
+        setMessage({
+          type: 'error',
+          text: result.error || 'Failed to delete user',
+        });
       }
-    } catch (error) {
-      setMessage({ type: 'error', text: 'An error occurred' });
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'An error occurred',
+      });
     } finally {
       setLoading(null);
     }
   };
 
-  const handleEditSave = async (data: any) => {
-    setLoading(selectedUser?.id || null);
+  const handleEditSave = async (data: UserEditPayload) => {
+    if (!selectedUser) return { error: 'No user selected' };
+    setLoading(selectedUser.id);
+    setMessage(null);
     try {
       const formData = new FormData();
-      formData.append('userId', selectedUser?.id || '');
+      formData.append('userId', selectedUser.id);
       formData.append('name', data.name);
       formData.append('role', data.role);
       formData.append('jobTitle', data.jobTitle);
@@ -134,12 +202,23 @@ export function CEOUserDashboard({
         formData.append('newPassword', data.newPassword);
       }
 
-      await updateTeamUser(formData);
-      setMessage({ type: 'success', text: 'User updated successfully' });
+      const result = await updateTeamUserWithResult(formData);
+      if (result.error) {
+        return { error: result.error };
+      }
+      setMessage({
+        type: 'success',
+        text: data.newPassword
+          ? `Updated ${data.name} and set a new password.`
+          : `Updated ${data.name} successfully.`,
+      });
       setSelectedUser(null);
       router.refresh();
-    } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to update user' });
+      return {};
+    } catch (err) {
+      return {
+        error: err instanceof Error ? err.message : 'Failed to update user',
+      };
     } finally {
       setLoading(null);
     }
@@ -148,14 +227,18 @@ export function CEOUserDashboard({
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">CEO User Management</h1>
-          <p className="text-gray-600 mt-1">Manage users, passwords, and permissions</p>
+          <p className="mt-1 text-gray-600">
+            Manage users, passwords, and permissions
+          </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-blue-50 px-4 py-2 rounded-lg">
-            <p className="text-sm text-blue-900">Total Users: {users.length}</p>
+          <div className="rounded-lg bg-blue-50 px-4 py-2">
+            <p className="text-sm font-medium text-blue-900">
+              Total Users: {users.length}
+            </p>
           </div>
           <button
             type="button"
@@ -187,14 +270,17 @@ export function CEOUserDashboard({
             placeholder="Email Address *"
             className="h-10 rounded-xl border border-gray-300 px-3 text-sm"
           />
-          <input
-            name="password"
-            type="password"
-            minLength={8}
-            required
-            placeholder="Password (min 8 chars) *"
-            className="h-10 rounded-xl border border-gray-300 px-3 text-sm"
-          />
+          <div className="sm:col-span-2 lg:col-span-1">
+            <PasswordField
+              name="password"
+              value={newUserPassword}
+              onChange={setNewUserPassword}
+              required
+              minLength={8}
+              placeholder="Password (min 8 chars) *"
+              ariaLabel="New user password"
+            />
+          </div>
           <input
             name="jobTitle"
             placeholder="Job Title (e.g. Video Editor)"
@@ -222,10 +308,13 @@ export function CEOUserDashboard({
             <option value="manager">Manager</option>
             <option value="ceo">CEO</option>
           </select>
-          <div className="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+          <div className="flex justify-end gap-2 sm:col-span-2 lg:col-span-3">
             <button
               type="button"
-              onClick={() => setShowAddForm(false)}
+              onClick={() => {
+                setShowAddForm(false);
+                setNewUserPassword('');
+              }}
               className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
             >
               Cancel
@@ -244,25 +333,36 @@ export function CEOUserDashboard({
       {/* Message Alert */}
       {message && (
         <div
-          className={`p-4 rounded-lg flex items-gap-3 ${
+          role={message.type === 'error' ? 'alert' : 'status'}
+          className={`flex items-start gap-3 rounded-lg border p-4 ${
             message.type === 'success'
-              ? 'bg-green-50 border border-green-200 text-green-800'
-              : 'bg-red-50 border border-red-200 text-red-800'
+              ? 'border-green-200 bg-green-50 text-green-800'
+              : 'border-red-200 bg-red-50 text-red-800'
           }`}
         >
-          <FaCircleExclamation className="h-5 w-5 mt-0.5" />
-          <div>
-            <p className="font-medium">{message.type === 'success' ? 'Success' : 'Error'}</p>
+          <FaCircleExclamation className="mt-0.5 h-5 w-5 shrink-0" />
+          <div className="flex-1">
+            <p className="font-medium">
+              {message.type === 'success' ? 'Success' : 'Error'}
+            </p>
             <p className="text-sm">{message.text}</p>
           </div>
+          <button
+            type="button"
+            onClick={() => setMessage(null)}
+            aria-label="Dismiss message"
+            className="rounded p-1 hover:bg-black/5"
+          >
+            <FaXmark className="h-4 w-4" />
+          </button>
         </div>
       )}
 
       {/* Users Table */}
-      <div className="border border-gray-200 rounded-lg overflow-hidden">
+      <div className="overflow-hidden rounded-lg border border-gray-200">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="border-b border-gray-200 bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
                   User Name
@@ -289,7 +389,10 @@ export function CEOUserDashboard({
             </thead>
             <tbody className="divide-y divide-gray-200">
               {users.map((user) => (
-                <tr key={user.id} className="hover:bg-gray-50 transition-colors">
+                <tr
+                  key={user.id}
+                  className="transition-colors hover:bg-gray-50"
+                >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       {user.image ? (
@@ -306,16 +409,20 @@ export function CEOUserDashboard({
                       )}
                       <div>
                         <p className="font-medium text-gray-900">{user.name}</p>
-                        <p className="text-xs text-gray-500">ID: {user.id.slice(0, 8)}...</p>
+                        <p className="text-xs text-gray-500">
+                          ID: {user.id.slice(0, 8)}...
+                        </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-700">{user.email}</td>
+                  <td className="px-6 py-4 text-sm text-gray-700">
+                    {user.email}
+                  </td>
                   <td className="px-6 py-4 text-sm text-gray-700">
                     {user.jobTitle || '-'}
                   </td>
                   <td className="px-6 py-4">
-                    <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    <span className="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">
                       {user.role.replace(/_/g, ' ')}
                     </span>
                   </td>
@@ -324,7 +431,7 @@ export function CEOUserDashboard({
                   </td>
                   <td className="px-6 py-4">
                     <span
-                      className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
+                      className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
                         user.banned
                           ? 'bg-red-100 text-red-800'
                           : 'bg-green-100 text-green-800'
@@ -336,9 +443,10 @@ export function CEOUserDashboard({
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
                       <button
-                        onClick={() => handleEditClick(user)}
+                        type="button"
+                        onClick={() => setSelectedUser(user)}
                         disabled={loading === user.id}
-                        className="p-2 hover:bg-blue-50 rounded text-blue-600 disabled:opacity-50"
+                        className="rounded p-2 text-blue-600 hover:bg-blue-50 disabled:opacity-50"
                         title="Edit user"
                       >
                         <FaPen className="h-4 w-4" />
@@ -346,17 +454,19 @@ export function CEOUserDashboard({
                       {user.id !== currentUserId && (
                         <>
                           <button
-                            onClick={() => handleResetPassword(user.id)}
+                            type="button"
+                            onClick={() => handleResetPassword(user)}
                             disabled={loading === user.id}
-                            className="p-2 hover:bg-orange-50 rounded text-orange-600 disabled:opacity-50"
+                            className="rounded p-2 text-orange-600 hover:bg-orange-50 disabled:opacity-50"
                             title="Reset password"
                           >
                             <FaRotateLeft className="h-4 w-4" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDeleteUser(user.id)}
                             disabled={loading === user.id}
-                            className="p-2 hover:bg-red-50 rounded text-red-600 disabled:opacity-50"
+                            className="rounded p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
                             title="Delete user permanently"
                           >
                             <FaTrash className="h-4 w-4" />
@@ -373,24 +483,24 @@ export function CEOUserDashboard({
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4 mt-6">
-        <div className="bg-white p-4 rounded-lg border border-gray-200">
+      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
           <p className="text-sm text-gray-600">Total Users</p>
           <p className="text-2xl font-bold text-gray-900">{users.length}</p>
         </div>
-        <div className="bg-white p-4 rounded-lg border border-gray-200">
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
           <p className="text-sm text-gray-600">Managers</p>
           <p className="text-2xl font-bold text-gray-900">
             {users.filter((u) => u.role === 'manager').length}
           </p>
         </div>
-        <div className="bg-white p-4 rounded-lg border border-gray-200">
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
           <p className="text-sm text-gray-600">Team Leads</p>
           <p className="text-2xl font-bold text-gray-900">
             {users.filter((u) => u.role === 'team_lead').length}
           </p>
         </div>
-        <div className="bg-white p-4 rounded-lg border border-gray-200">
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
           <p className="text-sm text-gray-600">Active Users</p>
           <p className="text-2xl font-bold text-gray-900">
             {users.filter((u) => !u.banned).length}
@@ -401,12 +511,120 @@ export function CEOUserDashboard({
       {/* Edit Modal */}
       {selectedUser && (
         <UserEditModal
+          key={selectedUser.id}
           user={selectedUser}
           teams={teams}
           isOpen={!!selectedUser}
           onClose={() => setSelectedUser(null)}
           onSave={handleEditSave}
         />
+      )}
+
+      {/* One-Click Copy Temporary Password Popup */}
+      {resetPopup && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Temporary Password Ready"
+        >
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                  <FaKey className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">
+                    Temporary Password Ready
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    {resetPopup.userName} · {resetPopup.userEmail}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetPopup(null)}
+                aria-label="Close popup"
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+              >
+                <FaXmark className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              Copy and share this temporary password now. It is stored securely as a one-way <strong>bcrypt</strong> hash and will not be shown again after you close this popup.
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-gray-300 bg-gray-50 px-3.5 py-3">
+              <code className="select-all font-mono text-base font-bold tracking-wide text-gray-900">
+                {resetVisible
+                  ? resetPopup.tempPassword
+                  : '•'.repeat(resetPopup.tempPassword.length)}
+              </code>
+              <button
+                type="button"
+                onClick={() => setResetVisible((v) => !v)}
+                aria-label={resetVisible ? 'Hide password' : 'Show password'}
+                className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-800"
+              >
+                {resetVisible ? (
+                  <FaEyeSlash className="h-4 w-4" />
+                ) : (
+                  <FaEye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => copyResetText('password')}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+              >
+                {copiedMode === 'password' ? (
+                  <>
+                    <FaCheck className="h-4 w-4" />
+                    Copied Password!
+                  </>
+                ) : (
+                  <>
+                    <FaCopy className="h-4 w-4" />
+                    Copy Password
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => copyResetText('details')}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-800 hover:bg-gray-50"
+              >
+                {copiedMode === 'details' ? (
+                  <>
+                    <FaCheck className="h-4 w-4 text-emerald-600" />
+                    Copied Login Info!
+                  </>
+                ) : (
+                  <>
+                    <FaCopy className="h-4 w-4" />
+                    Copy Email + Pass
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setResetPopup(null)}
+                className="rounded-lg px-4 py-1.5 text-xs font-semibold text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,9 +1,10 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import type { TaskStatus } from '@/generated/prisma/client';
 import { db } from '@/server/db';
-import { type Actor } from '@/server/permissions';
 import { requireUser } from '@/server/require-user';
-import { notifyTaskAssigned, notifyTaskSubmitted, notifyTaskApproved, notifyTaskRejected } from '@/server/tasks/notifications';
+import { notifyTaskSubmitted, notifyTaskApproved, notifyTaskRejected } from '@/server/tasks/notifications';
 
 export async function updateTaskStatus(taskId: string, newStatus: string) {
   const { user } = await requireUser();
@@ -25,29 +26,48 @@ export async function updateTaskStatus(taskId: string, newStatus: string) {
     throw new Error('Not authorized to update this task');
   }
 
-  // Validate status transitions based on role
-  if (isCeoOrManager) {
-    // CEO/Manager can change to any status
-    const validStatuses = [
-      'DRAFT',
-      'ASSIGNED',
-      'IN_PROGRESS',
-      'IN_REVIEW',
-      'CHANGES_REQUESTED',
-      'APPROVED',
-      'LOCKED',
-      'CANCELLED',
-    ];
-    if (!validStatuses.includes(newStatus)) {
-      throw new Error(`Invalid status: ${newStatus}`);
+  // If task is already in the requested status, return it cleanly (avoid duplicate/self-transition errors)
+  if (task.status === newStatus) {
+    return task;
+  }
+
+  const validStatuses = [
+    'DRAFT',
+    'ASSIGNED',
+    'IN_PROGRESS',
+    'IN_REVIEW',
+    'CHANGES_REQUESTED',
+    'APPROVED',
+    'LOCKED',
+    'CANCELLED',
+  ];
+
+  if (!validStatuses.includes(newStatus)) {
+    throw new Error(`Invalid status: ${newStatus}`);
+  }
+
+  // Validate status transitions based on role (never allow self-approval)
+  if (!isCeoOrManager) {
+    if (
+      (newStatus === 'APPROVED' || newStatus === 'CHANGES_REQUESTED') &&
+      (!isReviewer || isAssignee)
+    ) {
+      throw new Error('Only the assigned reviewer or management can approve or request changes');
     }
-  } else {
-    // Regular members follow strict transitions
+
+    if (newStatus === 'LOCKED' || newStatus === 'CANCELLED') {
+      throw new Error('Only CEO or Manager can lock or cancel tasks');
+    }
+
     const validTransitions: Record<string, string[]> = {
-      ASSIGNED: ['IN_PROGRESS', 'DRAFT'],
-      IN_PROGRESS: ['IN_REVIEW', 'ASSIGNED'],
-      IN_REVIEW: ['APPROVED', 'CHANGES_REQUESTED'],
-      CHANGES_REQUESTED: ['IN_REVIEW', 'ASSIGNED'],
+      DRAFT: ['ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW'],
+      ASSIGNED: ['DRAFT', 'IN_PROGRESS', 'IN_REVIEW'],
+      IN_PROGRESS: ['ASSIGNED', 'IN_REVIEW'],
+      IN_REVIEW: ['IN_PROGRESS', 'CHANGES_REQUESTED', 'APPROVED'],
+      CHANGES_REQUESTED: ['ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW'],
+      APPROVED: ['CHANGES_REQUESTED', 'IN_REVIEW'],
+      LOCKED: [],
+      CANCELLED: [],
     };
 
     if (!validTransitions[task.status]?.includes(newStatus)) {
@@ -58,7 +78,7 @@ export async function updateTaskStatus(taskId: string, newStatus: string) {
   const updated = await db.task.update({
     where: { id: taskId },
     data: {
-      status: newStatus as any,
+      status: newStatus as TaskStatus,
       submittedAt: newStatus === 'IN_REVIEW' ? new Date() : task.submittedAt,
       approvedAt: newStatus === 'APPROVED' ? new Date() : task.approvedAt,
       version: { increment: 1 },
@@ -101,6 +121,9 @@ export async function updateTaskStatus(taskId: string, newStatus: string) {
     });
   }
 
+  revalidatePath('/tasks/my-tasks');
+  revalidatePath('/tasks');
+  revalidatePath('/dashboard');
   return updated;
 }
 

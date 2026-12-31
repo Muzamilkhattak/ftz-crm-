@@ -20,7 +20,7 @@ export function MetricCard({
   iconBg = "bg-blue-100",
 }: MetricCardProps) {
   return (
-    <div className="rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-lg transition-all hover:border-blue-500 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800">
+    <div className="group fx-tracing-outline rounded-2xl border-2 border-slate-200 bg-white p-6 shadow-lg transition-all hover:shadow-xl dark:border-slate-700 dark:bg-slate-800">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -49,8 +49,8 @@ export function MetricCard({
             <p className="mt-3 text-base font-medium text-slate-400">No data available</p>
           )}
         </div>
-        <div className={cn("rounded-xl p-4 shadow-md", iconBg)}>
-          <Icon className="h-8 w-8 text-blue-600" />
+        <div className={cn("fx-square-fill rounded-xl p-4 shadow-md", iconBg)}>
+          <Icon className="h-8 w-8 text-[var(--fx-accent)]" />
         </div>
       </div>
     </div>

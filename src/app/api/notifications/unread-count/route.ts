@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { db } from "@/server/db";
-import { requireUser } from "@/server/require-user";
 
 export async function GET() {
-  const { user } = await requireUser();
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const count = await db.notification.count({
-    where: { userId: user.id, readAt: null },
+    where: { userId: session.user.id, readAt: null },
   });
   return NextResponse.json({ count });
 }

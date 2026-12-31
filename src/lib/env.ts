@@ -20,6 +20,10 @@ export const envSchema = z.object({
   SEED_CEO_EMAIL: z.string().optional().default("ceo@example.com"),
   SEED_CEO_PASSWORD: z.string().optional().default(""),
   // AI (optional when using built-in CRM engine or mock mode)
+  VAAYA_API_KEY: z.string().optional().default(""),
+  VAAYA_BASE_URL: z.string().optional().default("https://vaaya.ai/api/llm/v1"),
+  VAAYA_MODEL: z.string().optional().default("vaaya/free"),
+  GEMINI_API_KEY: z.string().optional().default(""),
   OPENAI_API_KEY: z.string().optional().default(""),
   AI_MODEL: z.string().default("gpt-4o-mini"),
   USE_MOCK_AI: z

@@ -1,9 +1,30 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { db } from "@/server/db";
-import { requireUser } from "@/server/require-user";
+
+const sendMessageSchema = z.object({
+  recipientId: z.string().trim().min(1, "Recipient is required").max(120),
+  body: z.string().trim().min(1, "Message cannot be empty").max(4000),
+});
+
+async function getApiUser() {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+  const user = await db.user.findUnique({
+    where: { id: session.user.id },
+    select: { id: true, name: true, banned: true },
+  });
+  if (!user || user.banned) return null;
+  return user;
+}
 
 export async function GET(req: Request) {
-  const { user } = await requireUser();
+  const user = await getApiUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(req.url);
   const otherId = (searchParams.get("with") ?? "").trim();
 
@@ -11,7 +32,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ messages: [] });
   }
 
-  // Mark incoming messages from this member as read immediately when chat is opened
   await db.directMessage.updateMany({
     where: {
       senderId: otherId,
@@ -53,19 +73,27 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { user } = await requireUser();
-  const payload = (await req.json()) as {
-    recipientId?: string;
-    body?: string;
-  };
-  const recipientId = (payload.recipientId ?? "").trim();
-  const body = (payload.body ?? "").trim();
+  const user = await getApiUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-  if (!recipientId || !body) {
+  const rawBody = await req.json().catch(() => null);
+  const parsed = sendMessageSchema.safeParse(rawBody);
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "Recipient and message body are required" },
+      { error: parsed.error.issues[0]?.message ?? "Invalid message" },
       { status: 400 },
     );
+  }
+
+  const { recipientId, body } = parsed.data;
+  const recipient = await db.user.findUnique({
+    where: { id: recipientId },
+    select: { id: true, banned: true },
+  });
+  if (!recipient || recipient.banned) {
+    return NextResponse.json({ error: "Recipient not found" }, { status: 404 });
   }
 
   const message = await db.$transaction(async (tx) => {

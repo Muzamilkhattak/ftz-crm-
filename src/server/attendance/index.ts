@@ -3,6 +3,12 @@ import type { AttendanceStatus } from "../../generated/prisma/client";
 
 const PKT_OFFSET_MS = 5 * 60 * 60 * 1000;
 
+export const SHIFT_START_HOUR_PKT = 10; // 10:00 AM PKT
+export const SHIFT_END_HOUR_PKT = 18; // 6:00 PM PKT (default 8-hour shift)
+export const SHIFT_LATE_MINUTE_PKT = 30; // Late after 10:30 AM PKT
+export const SHIFT_TARGET_MS =
+  (SHIFT_END_HOUR_PKT - SHIFT_START_HOUR_PKT) * 60 * 60 * 1000;
+
 function toKarachiShiftedDate(date: Date): Date {
   return new Date(date.getTime() + PKT_OFFSET_MS);
 }
@@ -17,7 +23,25 @@ export function classifyCheckInStatus(
 ): AttendanceStatus {
   const pkt = toKarachiShiftedDate(now);
   const minutesSinceMidnight = pkt.getUTCHours() * 60 + pkt.getUTCMinutes();
-  return minutesSinceMidnight > 10 * 60 + 30 ? "LATE" : "PRESENT";
+  return minutesSinceMidnight > SHIFT_START_HOUR_PKT * 60 + SHIFT_LATE_MINUTE_PKT
+    ? "LATE"
+    : "PRESENT";
+}
+
+export function formatDurationTimer(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
+}
+
+export function formatDurationShort(ms: number): string {
+  const totalMin = Math.max(0, Math.floor(ms / 60_000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h === 0) return `${m}m`;
+  return `${h}h ${m}m`;
 }
 
 export function formatKarachiTime(date: Date): string {

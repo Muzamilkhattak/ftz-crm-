@@ -1,69 +1,148 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import { auth } from '@/lib/auth';
+import { db } from '@/server/db';
 
-export async function GET(request: NextRequest) {
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
   try {
-    // Generate dynamic data based on current time
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { id: true, role: true, banned: true },
+    });
+    if (!user || user.banned) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const isMgmt = user.role === 'ceo' || user.role === 'manager';
     const now = new Date();
-    const timestamp = now.getTime();
+    const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
-    // Simulate real-time metrics calculation
-    const baseRevenue = 285000;
-    const variance = Math.sin(timestamp / 10000) * 50000;
-    const totalRevenue = baseRevenue + variance;
+    const [
+      paidInvoices,
+      acceptedProposals,
+      newClients,
+      activeClients,
+      leadClients,
+      taskCounts,
+      recentInvoices,
+    ] = await Promise.all([
+      isMgmt
+        ? db.invoice.aggregate({
+            where: { status: 'PAID' },
+            _sum: { total: true },
+          })
+        : Promise.resolve({ _sum: { total: null } }),
+      isMgmt
+        ? db.proposal.count({ where: { status: 'ACCEPTED' } })
+        : Promise.resolve(0),
+      isMgmt
+        ? db.client.count({
+            where: { deletedAt: null, createdAt: { gte: startOfMonth } },
+          })
+        : Promise.resolve(0),
+      isMgmt
+        ? db.client.count({ where: { deletedAt: null, status: 'ACTIVE' } })
+        : Promise.resolve(0),
+      isMgmt
+        ? db.client.count({ where: { deletedAt: null, status: 'LEAD' } })
+        : Promise.resolve(0),
+      db.task.groupBy({
+        by: ['status'],
+        where: isMgmt
+          ? {}
+          : { OR: [{ assigneeId: user.id }, { reviewerId: user.id }] },
+        _count: true,
+      }),
+      isMgmt
+        ? db.invoice.findMany({
+            where: { status: 'PAID' },
+            select: { issueDate: true, total: true },
+            orderBy: { issueDate: 'asc' },
+            take: 100,
+          })
+        : Promise.resolve([]),
+    ]);
 
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-    const revenueData = months.map((month, i) => ({
-      month,
-      revenue: 30000 + Math.sin(timestamp / 5000 + i) * 20000,
-      previous: 28000 + Math.sin(timestamp / 6000 + i) * 15000,
+    const totalRevenue = Number(paidInvoices._sum.total ?? 0);
+    const totalDecidedClients = activeClients + leadClients;
+    const winRate =
+      totalDecidedClients === 0
+        ? 0
+        : Math.round((activeClients / totalDecidedClients) * 1000) / 10;
+
+    // Group paid invoices into last 6 months
+    const monthBuckets = new Map<string, number>();
+    const monthLabels: { key: string; label: string }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+      const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+      monthLabels.push({ key, label });
+      monthBuckets.set(key, 0);
+    }
+    for (const inv of recentInvoices) {
+      const key = inv.issueDate.toISOString().slice(0, 7);
+      if (monthBuckets.has(key)) {
+        monthBuckets.set(key, (monthBuckets.get(key) ?? 0) + Number(inv.total));
+      }
+    }
+
+    const revenueData = monthLabels.map(({ key, label }) => ({
+      month: label,
+      revenue: monthBuckets.get(key) ?? 0,
+      previous: 0,
     }));
 
-    const pipelineStages = [
-      { stage: 'Lead', count: Math.floor(45 + Math.sin(timestamp / 8000) * 15), color: '#8b5cf6' },
-      { stage: 'Prospect', count: Math.floor(32 + Math.sin(timestamp / 9000) * 10), color: '#3b82f6' },
-      { stage: 'Proposal', count: Math.floor(28 + Math.sin(timestamp / 7000) * 8), color: '#06b6d4' },
-      { stage: 'Negotiation', count: Math.floor(18 + Math.sin(timestamp / 10000) * 6), color: '#10b981' },
-      { stage: 'Won', count: Math.floor(42 + Math.sin(timestamp / 11000) * 12), color: '#f59e0b' },
+    const statusCount = (status: string) =>
+      taskCounts.find((t) => t.status === status)?._count ?? 0;
+
+    const pipelineData = [
+      { stage: 'Draft', count: statusCount('DRAFT'), color: '#8b5cf6' },
+      { stage: 'Assigned', count: statusCount('ASSIGNED'), color: '#3b82f6' },
+      { stage: 'In Progress', count: statusCount('IN_PROGRESS'), color: '#06b6d4' },
+      { stage: 'In Review', count: statusCount('IN_REVIEW'), color: '#10b981' },
+      { stage: 'Approved', count: statusCount('APPROVED'), color: '#f59e0b' },
     ];
 
-    const deals3D = Array.from({ length: 15 }, (_, i) => ({
-      id: `deal-${i}`,
-      name: `Deal ${i + 1}`,
-      value: 50000 + Math.sin(timestamp / 5000 + i * 100) * 40000,
-      probability: Math.max(0, Math.min(100, 50 + Math.sin(timestamp / 6000 + i * 80) * 30)),
-      daysInStage: Math.max(0, 30 + Math.floor(Math.sin(timestamp / 7000 + i * 120) * 20)),
-      color: pipelineStages[i % pipelineStages.length].color,
-    }));
-
     return NextResponse.json({
-      timestamp,
+      timestamp: now.getTime(),
       metrics: {
         revenue: {
-          value: `$${(totalRevenue / 1000).toFixed(0)}K`,
-          change: '+12.5%',
+          value: isMgmt
+            ? totalRevenue >= 1000
+              ? `${(totalRevenue / 1000).toFixed(1)}K`
+              : `${totalRevenue}`
+            : '—',
+          change: 'Live',
         },
         dealsWon: {
-          value: `${Math.floor(42 + Math.sin(timestamp / 12000) * 8)}`,
-          change: '+8.2%',
+          value: String(acceptedProposals),
+          change: 'Accepted',
         },
         newClients: {
-          value: `${Math.floor(18 + Math.sin(timestamp / 15000) * 7)}`,
-          change: '+5.1%',
+          value: String(newClients),
+          change: 'This month',
         },
         winRate: {
-          value: `${(72 + Math.sin(timestamp / 20000) * 10).toFixed(1)}%`,
-          change: '+2.3%',
+          value: `${winRate.toFixed(1)}%`,
+          change: 'Active/Lead',
         },
       },
       revenueData,
-      pipelineData: pipelineStages,
-      dealsData: deals3D,
+      pipelineData,
+      dealsData: [],
     });
   } catch (error) {
     console.error('Failed to fetch dashboard metrics:', error);
     return NextResponse.json(
       { error: 'Failed to fetch metrics' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

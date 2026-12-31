@@ -1,14 +1,17 @@
-import { db } from '@/server/db';
-import { requireUser } from '@/server/require-user';
 import { NextResponse } from 'next/server';
+import { auth } from '@/lib/auth';
+import { db } from '@/server/db';
 
 export async function POST() {
   try {
-    const { user } = await requireUser();
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
     await db.notification.updateMany({
       where: {
-        userId: user.id,
+        userId: session.user.id,
         readAt: null,
       },
       data: {

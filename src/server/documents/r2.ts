@@ -25,6 +25,52 @@ export const ALLOWED_MIME_TYPES = new Set([
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ]);
 
+const MIME_DEFAULT_EXT: Record<string, string> = {
+  "application/pdf": ".pdf",
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+  "application/zip": ".zip",
+  "application/x-zip-compressed": ".zip",
+  "text/plain": ".txt",
+  "text/csv": ".csv",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+};
+
+const SAFE_EXTENSIONS_BY_MIME: Record<string, string[]> = {
+  "application/pdf": [".pdf"],
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/webp": [".webp"],
+  "video/mp4": [".mp4"],
+  "video/webm": [".webm"],
+  "video/quicktime": [".mov"],
+  "application/zip": [".zip"],
+  "application/x-zip-compressed": [".zip"],
+  "text/plain": [".txt"],
+  "text/csv": [".csv"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+};
+
+export function sanitizeUploadExtension(filename: string, mimeType: string): string {
+  const allowed = SAFE_EXTENSIONS_BY_MIME[mimeType];
+  if (!allowed) {
+    throw new Error(`Unsupported file type: ${mimeType}`);
+  }
+  const lowerName = filename.toLowerCase();
+  const dotIdx = lowerName.lastIndexOf(".");
+  const rawExt = dotIdx >= 0 ? lowerName.slice(dotIdx) : "";
+  if (rawExt && allowed.includes(rawExt)) {
+    return rawExt;
+  }
+  return MIME_DEFAULT_EXT[mimeType] ?? allowed[0];
+}
+
 function getR2Client() {
   const env = getEnv();
   return {

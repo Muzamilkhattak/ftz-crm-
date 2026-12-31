@@ -101,3 +101,16 @@ export const InvoiceStatus = {
 } as const
 
 export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus]
+
+
+export const LeaveType = {
+  SICK: 'SICK',
+  CASUAL: 'CASUAL',
+  ANNUAL: 'ANNUAL',
+  HALF_DAY: 'HALF_DAY',
+  UNPAID: 'UNPAID',
+  EMERGENCY: 'EMERGENCY',
+  OTHER: 'OTHER'
+} as const
+
+export type LeaveType = (typeof LeaveType)[keyof typeof LeaveType]

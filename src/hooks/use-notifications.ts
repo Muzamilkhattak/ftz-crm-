@@ -59,11 +59,9 @@ export function useNotifications() {
     [],
   );
 
-  // Show in-app toast notification (using existing toast system)
-  const showToastNotification = useCallback((title: string) => {
-    // This will be handled by integrating with existing toast/sonner system
-    // For now, we'll use console but this should integrate with your UI
-    console.log('Notification:', title);
+  // Show in-app toast notification (integrated with notification UI)
+  const showToastNotification = useCallback(() => {
+    // Handled by UI notification center / badge polling
   }, []);
 
   // Request notification permission
@@ -99,7 +97,7 @@ export function useNotifications() {
         body: new Date(notification.createdAt).toLocaleTimeString(),
         tag: `task-${notification.type}`,
       });
-      showToastNotification(notification.title);
+      showToastNotification();
 
       // Invalidate queries to refresh task lists
       // queryClient.invalidateQueries({ queryKey: ['tasks'] });

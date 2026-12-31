@@ -31,8 +31,14 @@ async function main() {
     return;
   }
 
-  const rawPassword = env.SEED_CEO_PASSWORD || "ChangeMe123456!";
-  const hashedPassword = await bcrypt.hash(rawPassword, 10);
+  const isProd = process.env.NODE_ENV === "production";
+  const rawPassword = env.SEED_CEO_PASSWORD;
+  if (isProd && (!rawPassword || rawPassword.length < 12)) {
+    throw new Error(
+      "SEED_CEO_PASSWORD must be set (minimum 12 characters) in production.",
+    );
+  }
+  const hashedPassword = await bcrypt.hash(rawPassword || "ChangeMe123456!", 10);
 
   await db.user.create({
     data: {

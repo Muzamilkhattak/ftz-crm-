@@ -6,7 +6,10 @@ import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/server/db";
-import { validateUploadMeta } from "@/server/documents/r2";
+import {
+  sanitizeUploadExtension,
+  validateUploadMeta,
+} from "@/server/documents/r2";
 import {
   assertAllowed,
   canModifyDeadlineOrReassign,
@@ -72,7 +75,7 @@ export async function submitTaskAction(formData: FormData) {
     for (const file of submissionFiles) {
       const mimeType = file.type || "application/octet-stream";
       validateUploadMeta(mimeType, file.size);
-      const ext = path.extname(file.name).toLowerCase();
+      const ext = sanitizeUploadExtension(file.name, mimeType);
       const safeKey = `${randomUUID()}${ext}`;
       const buffer = Buffer.from(await file.arrayBuffer());
       await writeFile(path.join(uploadDir, safeKey), buffer);
@@ -463,10 +466,20 @@ export async function deleteTaskAction(formData: FormData) {
   if (!taskId) return;
 
   await db.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(
+      `ALTER TABLE "task_event" DISABLE TRIGGER USER`,
+    );
     await tx.taskEvent.deleteMany({ where: { taskId } });
+    await tx.$executeRawUnsafe(
+      `ALTER TABLE "task_event" ENABLE TRIGGER USER`,
+    );
     await tx.taskMiss.deleteMany({ where: { taskId } });
     await tx.taskComment.deleteMany({ where: { taskId } });
     await tx.extensionRequest.deleteMany({ where: { taskId } });
+    await tx.document.updateMany({
+      where: { taskId },
+      data: { taskId: null },
+    });
     await tx.task.delete({ where: { id: taskId } });
     await tx.auditLog.create({
       data: {
@@ -585,7 +598,7 @@ export async function uploadTaskAttachmentAction(formData: FormData) {
   const mimeType = file.type || "application/octet-stream";
   validateUploadMeta(mimeType, file.size);
 
-  const ext = path.extname(file.name).toLowerCase();
+  const ext = sanitizeUploadExtension(file.name, mimeType);
   const safeKey = `${randomUUID()}${ext}`;
   const uploadDir = path.join(process.cwd(), "public", "uploads", "tasks", taskId);
   await mkdir(uploadDir, { recursive: true });

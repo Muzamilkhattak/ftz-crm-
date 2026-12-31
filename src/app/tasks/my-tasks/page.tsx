@@ -13,6 +13,8 @@ import type { Role } from "@/server/permissions";
 import { requireUser } from "@/server/require-user";
 import { MyTasksWrapper } from "./wrapper";
 
+export const dynamic = "force-dynamic";
+
 export default async function MyTasksPage() {
   const { user } = await requireUser();
   const role = user.role as Role;
@@ -52,34 +54,35 @@ export default async function MyTasksPage() {
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   const tomorrowIso = tomorrow.toISOString().slice(0, 10);
 
-  const myAssigned = tasks.filter((t) => t.assigneeId === user.id);
-  const newTodayCount = myAssigned.filter(
+  // Count across all tasks in this user's My Tasks scope (assigned + reviewing)
+  const scopedTasks = tasks;
+  const newTodayCount = scopedTasks.filter(
     (t) => t.createdAt.toISOString().slice(0, 10) === todayIso,
   ).length;
-  const dueTodayCount = myAssigned.filter(
+  const dueTodayCount = scopedTasks.filter(
     (t) => t.dueAt && t.dueAt.toISOString().slice(0, 10) === todayIso,
   ).length;
-  const completedCount = myAssigned.filter(
+  const completedCount = scopedTasks.filter(
     (t) => t.status === "APPROVED",
   ).length;
-  const pendingCount = myAssigned.filter((t) =>
+  const pendingCount = scopedTasks.filter((t) =>
     ["DRAFT", "ASSIGNED", "IN_PROGRESS", "IN_REVIEW", "CHANGES_REQUESTED"].includes(
       t.status,
     ),
   ).length;
-  const overdueCount = myAssigned.filter(
+  const overdueCount = scopedTasks.filter(
     (t) =>
       t.dueAt &&
       t.dueAt < now &&
       !["APPROVED", "CANCELLED"].includes(t.status),
   ).length;
 
-  // Group assigned tasks by day (which day each task belongs to)
+  // Group tasks by day (which day each task belongs to)
   const byDayMap = new Map<
     string,
     { label: string; total: number; done: number; pending: number }
   >();
-  for (const t of myAssigned) {
+  for (const t of scopedTasks) {
     const key = t.dueAt ? t.dueAt.toISOString().slice(0, 10) : "no-date";
     const label =
       key === todayIso

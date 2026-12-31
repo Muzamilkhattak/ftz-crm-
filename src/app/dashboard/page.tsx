@@ -1,5 +1,8 @@
-import Link from "next/link";
 import { getDashboardData } from "@/server/dashboard";
+import {
+  getCeoLiveDashboard,
+  getDashboardClients,
+} from "@/server/dashboard/ceo-live";
 import { db } from "@/server/db";
 import {
   getUnreadNotificationCount,
@@ -9,6 +12,10 @@ import type { Role } from "@/server/permissions";
 import { requireUser } from "@/server/require-user";
 import { AppShell } from "@/components/app-shell";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
+import { CeoLiveDashboard } from "@/components/dashboard/ceo-live-dashboard";
+import { ClientsCommandSection } from "@/components/dashboard/clients-command-section";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const { user } = await requireUser();
@@ -29,23 +36,26 @@ export default async function DashboardPage() {
     ledTeamIds: ledTeams.map((t) => t.id),
   };
 
-  const [data, notifications, unreadCount] = await Promise.all([
+  // Real-time live command center for CEO, Manager & Team Lead
+  if (role === "ceo" || role === "manager" || role === "team_lead") {
+    const liveData = await getCeoLiveDashboard(actor, "month");
+    return (
+      <AppShell
+        role={role}
+        userName={user.name}
+        unreadNotifications={liveData.unreadNotifications}
+      >
+        <CeoLiveDashboard initialData={liveData} role={role} />
+      </AppShell>
+    );
+  }
+
+  const [clients, data, notifications, unreadCount] = await Promise.all([
+    getDashboardClients(),
     getDashboardData(actor),
     listNotifications(actor),
     getUnreadNotificationCount(actor),
   ]);
-
-  // TODO: Fetch dashboard metrics from database
-  const metrics = {};
-
-  // TODO: Fetch revenue chart data from database
-  const charts = {};
-
-  // TODO: Fetch tasks from database
-  const tasks: any[] = [];
-
-  // TODO: Fetch recent deals from database
-  const deals: any[] = [];
 
   return (
     <AppShell
@@ -53,15 +63,14 @@ export default async function DashboardPage() {
       userName={user.name}
       unreadNotifications={unreadCount}
     >
-      <DashboardView
-        role={role}
-        data={data}
-        notifications={notifications.slice(0, 5)}
-        metrics={metrics}
-        charts={charts}
-        tasks={tasks}
-        deals={deals}
-      />
+      <div className="space-y-8">
+        <ClientsCommandSection clients={clients} canCreateClient={false} />
+        <DashboardView
+          role={role}
+          data={data}
+          notifications={notifications.slice(0, 5)}
+        />
+      </div>
     </AppShell>
   );
 }

@@ -1,13 +1,28 @@
-import { headers } from "next/headers";
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { z } from "zod";
 import { auth } from '@/lib/auth';
 import { db } from "@/server/db";
+import {
+  sanitizeUploadExtension,
+  validateUploadMeta,
+} from "@/server/documents/r2";
 import type { Role } from "@/server/permissions";
 import { streamOpenAI, buildSystemPrompt } from "@/server/assistant/openai";
+import { streamGemini } from "@/server/assistant/gemini";
+import { streamVaaya } from "@/server/assistant/vaaya";
+import {
+  tryExecuteAssistantAction,
+  type AssistantAttachment,
+} from "@/server/assistant/actions";
 import { answerCrmQuery } from "@/server/assistant/engine";
 
+const MAX_CHAT_FILES = 5;
+const MAX_TEXT_PREVIEW_CHARS = 12_000;
+
 const chatRequestSchema = z.object({
-  message: z.string().trim().min(1).max(1000),
+  message: z.string().trim().min(1).max(2000),
 });
 
 function taskScopeWhere(role: string, userId: string, ledTeamIds: string[]) {
@@ -192,17 +207,64 @@ async function buildCrmContext(userId: string, userRole: Role, ledTeamIds: strin
   };
 }
 
-export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
-  const parsed = chatRequestSchema.safeParse(body);
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
-  if (!parsed.success) {
-    return Response.json({ error: "Message is required" }, { status: 400 });
+export async function POST(req: Request) {
+  const contentType = req.headers.get("content-type") ?? "";
+  const isMultipart = contentType.includes("multipart/form-data");
+
+  let messageText = "";
+  let uploadedRawFiles: File[] = [];
+
+  if (isMultipart) {
+    const formData = await req.formData().catch(() => null);
+    if (!formData) {
+      return Response.json({ error: "Invalid form data" }, { status: 400 });
+    }
+    messageText = String(formData.get("message") ?? "").trim();
+    uploadedRawFiles = formData
+      .getAll("files")
+      .filter((f): f is File => f instanceof File && f.size > 0);
+
+    if (uploadedRawFiles.length > MAX_CHAT_FILES) {
+      return Response.json(
+        { error: `Maximum ${MAX_CHAT_FILES} files per message` },
+        { status: 400 },
+      );
+    }
+    if (!messageText && uploadedRawFiles.length === 0) {
+      return Response.json(
+        { error: "Message or file attachment is required" },
+        { status: 400 },
+      );
+    }
+    if (!messageText) {
+      messageText = "Please review and summarize the attached file(s).";
+    }
+  } else {
+    const body = await req.json().catch(() => null);
+    const parsed = chatRequestSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return Response.json({ error: "Message is required" }, { status: 400 });
+    }
+    messageText = parsed.data.message;
   }
 
   const session = await auth();
   
   if (!session?.user) {
+    if (uploadedRawFiles.length > 0) {
+      return Response.json(
+        { error: "Please sign in to upload files." },
+        { status: 401 },
+      );
+    }
+
     const encoder = new TextEncoder();
     const welcomeMessage = "Welcome to FTZ Agency CRM Assistant. Please sign in at /login to access your workspace data and get personalized assistance.";
     
@@ -238,6 +300,7 @@ export async function POST(req: Request) {
       name: true,
       email: true,
       role: true,
+      jobTitle: true,
       teamId: true,
     },
   });
@@ -245,6 +308,61 @@ export async function POST(req: Request) {
   if (!user) {
     return Response.json({ error: "User not found" }, { status: 404 });
   }
+
+  // Save validated attachments safely to protected uploads folder
+  const attachments: AssistantAttachment[] = [];
+  const fileTextSnippets: string[] = [];
+
+  if (uploadedRawFiles.length > 0) {
+    const uploadDir = path.join(process.cwd(), "public", "uploads", "assistant");
+    await mkdir(uploadDir, { recursive: true });
+
+    try {
+      for (const file of uploadedRawFiles) {
+        const mimeType = file.type || "application/octet-stream";
+        validateUploadMeta(mimeType, file.size);
+        const ext = sanitizeUploadExtension(file.name, mimeType);
+        const safeKey = `${randomUUID()}${ext}`;
+        const buffer = Buffer.from(await file.arrayBuffer());
+        await writeFile(path.join(uploadDir, safeKey), buffer);
+
+        attachments.push({
+          name: file.name,
+          storageKey: safeKey,
+          mimeType,
+          sizeBytes: file.size,
+          url: `/uploads/assistant/${safeKey}`,
+        });
+
+        if (mimeType === "text/plain" || mimeType === "text/csv") {
+          const text = buffer.toString("utf8").slice(0, MAX_TEXT_PREVIEW_CHARS);
+          fileTextSnippets.push(
+            `--- FILE: ${file.name} (${mimeType}, ${formatFileSize(file.size)}) ---\n${text}`,
+          );
+        }
+      }
+    } catch (err) {
+      return Response.json(
+        { error: err instanceof Error ? err.message : "Invalid file upload" },
+        { status: 400 },
+      );
+    }
+  }
+
+  const enrichedMessage =
+    attachments.length > 0
+      ? [
+          messageText,
+          "",
+          "ATTACHED FILES:",
+          ...attachments.map(
+            (a) => `- ${a.name} (${a.mimeType}, ${formatFileSize(a.sizeBytes)})`,
+          ),
+          ...(fileTextSnippets.length > 0
+            ? ["", "EXTRACTED TEXT CONTENT:", ...fileTextSnippets]
+            : []),
+        ].join("\n")
+      : messageText;
 
   // Get teams led by user (if team lead)
   const ledTeams = user.role === "team_lead"
@@ -257,7 +375,35 @@ export async function POST(req: Request) {
   const role = user.role as Role;
 
   try {
-    // Try OpenAI first
+    // Try AI-powered CRM action execution (e.g., CEO creates/assigns a task via chat)
+    const actionResult = await tryExecuteAssistantAction({
+      actor: {
+        id: user.id,
+        name: user.name,
+        role,
+        jobTitle: user.jobTitle,
+        teamId: user.teamId,
+        ledTeamIds,
+      },
+      message: messageText,
+      attachments,
+    });
+
+    if (actionResult?.handled) {
+      return new Response(actionResult.reply, {
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-cache",
+          ...(actionResult.actionType
+            ? { "X-CRM-Action": actionResult.actionType }
+            : actionResult.created
+              ? { "X-CRM-Action": "task_created" }
+              : {}),
+        },
+      });
+    }
+
+    // Standard Q&A streaming with real CRM context (+ attached files/text preview)
     const context = await buildCrmContext(user.id, role, ledTeamIds);
     const systemPrompt = buildSystemPrompt(user.name, role, context);
 
@@ -265,14 +411,26 @@ export async function POST(req: Request) {
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          for await (const chunk of streamOpenAI(systemPrompt, parsed.data.message)) {
-            controller.enqueue(encoder.encode(chunk));
+          if (process.env.VAAYA_API_KEY) {
+            for await (const chunk of streamVaaya(systemPrompt, enrichedMessage)) {
+              controller.enqueue(encoder.encode(chunk));
+            }
+          } else if (process.env.GEMINI_API_KEY) {
+            for await (const chunk of streamGemini(systemPrompt, enrichedMessage)) {
+              controller.enqueue(encoder.encode(chunk));
+            }
+          } else if (process.env.OPENAI_API_KEY) {
+            for await (const chunk of streamOpenAI(systemPrompt, enrichedMessage)) {
+              controller.enqueue(encoder.encode(chunk));
+            }
+          } else {
+            throw new Error("No external AI key configured");
           }
           controller.close();
-        } catch (error: any) {
-          console.error("OpenAI error, falling back to label engine:", error.message);
+        } catch (error: unknown) {
+          const errMsg = error instanceof Error ? error.message : String(error);
+          console.error("AI provider error, falling back to CRM engine:", errMsg);
           
-          // Fall back to label-based engine
           const fallbackResponse = await answerCrmQuery(
             {
               id: user.id,
@@ -281,14 +439,16 @@ export async function POST(req: Request) {
               ledTeamIds,
             },
             user.name,
-            parsed.data.message,
+            messageText,
           );
           
-          // Stream the fallback response
-          const words = fallbackResponse.split(/(\s+)/);
+          const suffix =
+            attachments.length > 0
+              ? `\n\n📎 Attached file(s): ${attachments.map((f) => f.name).join(", ")}`
+              : "";
+          const words = `${fallbackResponse}${suffix}`.split(/(\s+)/);
           for (const word of words) {
             controller.enqueue(encoder.encode(word));
-            await new Promise((r) => setTimeout(r, 12));
           }
           controller.close();
         }

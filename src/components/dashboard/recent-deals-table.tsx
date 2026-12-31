@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ArrowRelay, LetterRoll } from "@/components/ui/interactive-effects";
 
 interface Deal {
   id: string;
@@ -17,11 +17,15 @@ interface Deal {
 export function RecentDealsTable({ deals = [] }: { deals?: Deal[] }) {
   if (deals.length === 0) {
     return (
-      <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="fx-tracing-outline rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-[16px] font-semibold text-[var(--foreground)]">Recent Deals</h3>
-          <Link href="/deals" className="text-[13px] font-medium text-[var(--primary)] hover:underline">
-            View All
+          <Link
+            href="/deals"
+            className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fx-accent)]"
+          >
+            <LetterRoll text="View All" />
+            <ArrowRelay iconClassName="h-3 w-3" />
           </Link>
         </div>
         <p className="text-sm text-[var(--muted-foreground)]">No deals available</p>
@@ -30,11 +34,15 @@ export function RecentDealsTable({ deals = [] }: { deals?: Deal[] }) {
   }
 
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
+    <div className="fx-tracing-outline rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-[16px] font-semibold text-[var(--foreground)]">Recent Deals</h3>
-        <Link href="/deals" className="text-[13px] font-medium text-[var(--primary)] hover:underline">
-          View All
+        <Link
+          href="/deals"
+          className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fx-accent)]"
+        >
+          <LetterRoll text="View All" />
+          <ArrowRelay iconClassName="h-3 w-3" />
         </Link>
       </div>
 

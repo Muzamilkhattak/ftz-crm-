@@ -12,7 +12,6 @@ const PUBLIC_PREFIXES = [
   "/api/chat",
   "/_next",
   "/images",
-  "/uploads",
 ];
 
 export function isPublicPath(pathname: string): boolean {

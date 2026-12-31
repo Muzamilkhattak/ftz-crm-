@@ -24,13 +24,19 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError('Invalid email or password');
+        if (result.code === 'rate_limited') {
+          setError(
+            'Too many failed login attempts. Please wait 15 minutes and try again.',
+          );
+        } else {
+          setError('Invalid email or password');
+        }
       } else {
         router.push('/dashboard');
         router.refresh();
       }
     } catch (err) {
-      setError('Something went wrong');
+      setError('Too many login attempts or network error. Please try again later.');
     } finally {
       setLoading(false);
     }

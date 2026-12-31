@@ -16,6 +16,7 @@ export function MyTasksWrapper({ tasks, currentUser }: MyTasksWrapperProps) {
   const handleStatusChange = async (taskId: string, status: string) => {
     try {
       await updateTaskStatus(taskId, status);
+      window.dispatchEvent(new Event('crm:data-updated'));
       router.refresh();
     } catch (error) {
       console.error('Failed to update task status:', error);
@@ -26,6 +27,7 @@ export function MyTasksWrapper({ tasks, currentUser }: MyTasksWrapperProps) {
   const handleAddComment = async (taskId: string, comment: string) => {
     try {
       await addTaskComment(taskId, comment);
+      window.dispatchEvent(new Event('crm:data-updated'));
       router.refresh();
     } catch (error) {
       console.error('Failed to add comment:', error);
@@ -39,6 +41,7 @@ export function MyTasksWrapper({ tasks, currentUser }: MyTasksWrapperProps) {
   ) => {
     try {
       await addTaskSubmission(taskId, data);
+      window.dispatchEvent(new Event('crm:data-updated'));
       router.refresh();
     } catch (error) {
       console.error('Failed to add submission:', error);

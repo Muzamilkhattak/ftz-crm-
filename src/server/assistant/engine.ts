@@ -636,7 +636,34 @@ export async function answerCrmQuery(
     });
 
     if (tasks.length === 0) {
-      return `No matching tasks found for "${rawQuery}".`;
+      if (q.includes("today") || q.includes("tomorrow") || q.includes("week")) {
+        const openTasks = await db.task.findMany({
+          where: {
+            ...taskWhere,
+            status: { notIn: ["APPROVED", "CANCELLED"] },
+          },
+          select: {
+            title: true,
+            status: true,
+            dueAt: true,
+            assignee: { select: { name: true } },
+            client: { select: { company: true } },
+          },
+          orderBy: [{ dueAt: "asc" }, { createdAt: "desc" }],
+          take: 8,
+        });
+        if (openTasks.length === 0) {
+          return "You have no tasks due for that period and no open active tasks right now.";
+        }
+        return [
+          "No tasks are specifically due in that date window, but here are your current open tasks:",
+          ...openTasks.map(
+            (t) =>
+              `• ${t.title} [${t.status}]${t.client?.company ? ` · ${t.client.company}` : ""}${t.assignee?.name ? ` · ${t.assignee.name}` : ""}${t.dueAt ? ` · Due ${t.dueAt.toISOString().slice(0, 16).replace("T", " ")}` : " · No due date"}`,
+          ),
+        ].join("\n");
+      }
+      return "There are no open tasks matching your request right now.";
     }
     return [
       `Tasks (${tasks.length}):`,

@@ -39,16 +39,24 @@
   --primary-focus: #0071e3;
   --primary-on-dark: #2997ff;
   --primary-foreground: #ffffff;
+  --fx-accent: var(--primary);
+  --fx-accent-soft: color-mix(in srgb, var(--fx-accent) 12%, transparent);
   --destructive: #a4161a;
   --ring: #0071e3;
   --radius: 0.5rem;
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.47;
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
@@ -138,4 +146,362 @@
 
 .animate-text-reveal {
   animation: textReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD INTERACTIVE EFFECTS SUITE
+   1. Direction Fill   2. Split Button     3. Color Select
+   4. Arrow Relay      5. Letter Roll      6. Square Fill
+   7. Tracing Outline  8. Selection Hop
+   ═══════════════════════════════════════════════════════════ */
+
+/* 1. Direction Fill */
+.fx-direction-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.fx-direction-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fx-accent);
+  z-index: 0;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.fx-direction-fill[data-dir="left"]::before {
+  transform: translateX(-101%);
+}
+.fx-direction-fill[data-dir="right"]::before {
+  transform: translateX(101%);
+}
+.fx-direction-fill[data-dir="top"]::before {
+  transform: translateY(-101%);
+}
+.fx-direction-fill[data-dir="bottom"]::before {
+  transform: translateY(101%);
+}
+
+.fx-direction-fill:hover::before,
+.fx-direction-fill:focus-visible::before {
+  transform: translate(0, 0);
+}
+
+.fx-direction-fill:hover,
+.fx-direction-fill:focus-visible {
+  color: #ffffff !important;
+  border-color: var(--fx-accent) !important;
+}
+
+.fx-direction-fill__content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 2. Split Button */
+.fx-split-btn {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 12px;
+  border: 2px solid var(--fx-accent);
+  background: #ffffff;
+  color: var(--fx-accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.fx-split-btn__main {
+  padding: 0.6rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--fx-accent);
+  background: transparent;
+  cursor: pointer;
+}
+
+.fx-split-btn__divider {
+  width: 1px;
+  background: color-mix(in srgb, var(--fx-accent) 30%, transparent);
+}
+
+.fx-split-btn__toggle {
+  padding: 0.6rem 0.7rem;
+  color: var(--fx-accent);
+  background: transparent;
+  cursor: pointer;
+}
+
+.fx-split-btn__menu {
+  animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 3. Color Select */
+.fx-color-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.fx-color-select__dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--swatch, var(--fx-accent));
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+
+.fx-color-select__dot:hover {
+  transform: scale(1.16);
+}
+
+.fx-color-select__dot.is-active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--swatch, var(--fx-accent));
+}
+
+/* 4. Arrow Relay */
+.fx-arrow-relay {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.fx-arrow-relay__a,
+.fx-arrow-relay__b {
+  position: absolute;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.fx-arrow-relay__a {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.fx-arrow-relay__b {
+  transform: translateX(-140%);
+  opacity: 0;
+}
+
+.group:hover .fx-arrow-relay__a,
+a:hover > .fx-arrow-relay .fx-arrow-relay__a,
+button:hover > .fx-arrow-relay .fx-arrow-relay__a,
+.fx-arrow-trigger:hover .fx-arrow-relay__a {
+  transform: translateX(140%);
+  opacity: 0;
+}
+
+.group:hover .fx-arrow-relay__b,
+a:hover > .fx-arrow-relay .fx-arrow-relay__b,
+button:hover > .fx-arrow-relay .fx-arrow-relay__b,
+.fx-arrow-trigger:hover .fx-arrow-relay__b {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* 5. Letter Roll */
+.fx-letter-roll {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.fx-letter-roll__char {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.15em;
+  overflow: hidden;
+}
+
+.fx-letter-roll__char > span {
+  display: block;
+  height: 1.15em;
+  line-height: 1.15em;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--char-index, 0) * 18ms);
+}
+
+.group:hover .fx-letter-roll__char > span,
+a:hover .fx-letter-roll__char > span,
+button:hover .fx-letter-roll__char > span,
+.fx-letter-roll:hover .fx-letter-roll__char > span {
+  transform: translateY(-100%);
+}
+
+/* 6. Square Fill */
+.fx-square-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+}
+
+.fx-square-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fx-accent);
+  border-radius: inherit;
+  transform: scale(0);
+  transform-origin: center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.fx-square-fill > * {
+  position: relative;
+  z-index: 1;
+  transition: color 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .fx-square-fill::before,
+.fx-square-fill:hover::before {
+  transform: scale(1);
+}
+
+.group:hover .fx-square-fill,
+.group:hover .fx-square-fill > *,
+.fx-square-fill:hover,
+.fx-square-fill:hover > * {
+  color: #ffffff !important;
+}
+
+.group:hover .fx-square-fill > svg,
+.fx-square-fill:hover > svg {
+  transform: scale(1.08);
+}
+
+/* 7. Tracing Outline */
+.fx-tracing-outline {
+  position: relative;
+  overflow: hidden;
+}
+
+.fx-tracing-outline::before,
+.fx-tracing-outline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.fx-tracing-outline::before {
+  border-top: 2px solid var(--fx-accent);
+  border-right: 2px solid var(--fx-accent);
+  clip-path: inset(0 100% 100% 0);
+  transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.fx-tracing-outline::after {
+  border-bottom: 2px solid var(--fx-accent);
+  border-left: 2px solid var(--fx-accent);
+  clip-path: inset(100% 0 0 100%);
+  transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.fx-tracing-outline:hover::before,
+.fx-tracing-outline:focus-within::before {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+.fx-tracing-outline:hover::after,
+.fx-tracing-outline:focus-within::after {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+/* 8. Selection Hop */
+.fx-selection-hop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  isolation: isolate;
+}
+
+.fx-selection-hop__pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9999px;
+  background: var(--fx-accent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--fx-accent) 32%, transparent);
+  z-index: 0;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+@keyframes fxHopArc {
+  0% {
+    scale: 1 1;
+    translate: 0 0;
+  }
+  45% {
+    scale: 0.94 1.06;
+    translate: 0 -4px;
+  }
+  100% {
+    scale: 1 1;
+    translate: 0 0;
+  }
+}
+
+.fx-selection-hop__pill.is-hopping {
+  animation: fxHopArc 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fx-selection-hop__btn {
+  position: relative;
+  z-index: 1;
+  padding: 0.42rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: color 0.25s ease;
+  white-space: nowrap;
+}
+
+.fx-selection-hop__btn.is-active {
+  color: #ffffff;
+}
+
+.fx-selection-hop__btn:not(.is-active):hover {
+  color: var(--fx-accent);
 }

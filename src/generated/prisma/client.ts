@@ -206,3 +206,23 @@ export type Payment = Prisma.PaymentModel
  * 
  */
 export type DirectMessage = Prisma.DirectMessageModel
+/**
+ * Model Announcement
+ * 
+ */
+export type Announcement = Prisma.AnnouncementModel
+/**
+ * Model AnnouncementDismissal
+ * 
+ */
+export type AnnouncementDismissal = Prisma.AnnouncementDismissalModel
+/**
+ * Model LeaveRequest
+ * 
+ */
+export type LeaveRequest = Prisma.LeaveRequestModel
+/**
+ * Model OfficeNetworkConfig
+ * 
+ */
+export type OfficeNetworkConfig = Prisma.OfficeNetworkConfigModel

@@ -1,6 +1,8 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+function getGeminiClient() {
+  return new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+}
 
 export interface GeminiMessage {
   role: 'user' | 'model';
@@ -107,22 +109,49 @@ TONE: Professional, confident, helpful, data-driven, proactive
 }
 
 export async function* streamGemini(systemPrompt: string, userMessage: string): AsyncGenerator<string> {
-  try {
-    const model = genAI.getGenerativeModel({ 
-      model: process.env.AI_MODEL || 'gemini-2.0-flash-exp',
-      systemInstruction: systemPrompt,
-    });
+  const genAI = getGeminiClient();
+  const candidates = [
+    process.env.GEMINI_MODEL,
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest',
+    'gemini-3.8-flash',
+  ].filter((m, idx, arr): m is string => Boolean(m) && arr.indexOf(m) === idx);
 
-    const result = await model.generateContentStream(userMessage);
+  let lastError: unknown;
+  for (const modelName of candidates) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const model = genAI.getGenerativeModel({
+        model: modelName,
+        systemInstruction: systemPrompt,
+      });
 
-    for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      if (chunkText) {
-        yield chunkText;
+      // Race initial stream creation against a 10s timeout so the chatbot never hangs on "..."
+      const result = await Promise.race([
+        model.generateContentStream(userMessage),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`${modelName} timed out after 10s`)), 10000);
+        }),
+      ]);
+      if (timer) clearTimeout(timer);
+
+      let yielded = false;
+      for await (const chunk of result.stream) {
+        const chunkText = chunk.text();
+        if (chunkText) {
+          yielded = true;
+          yield chunkText;
+        }
       }
+      if (yielded) return;
+    } catch (error) {
+      if (timer) clearTimeout(timer);
+      lastError = error;
+      console.error(`Gemini model ${modelName} failed, trying fallback:`, error);
     }
-  } catch (error: any) {
-    console.error('Gemini streaming error:', error);
-    throw new Error(`Gemini API error: ${error.message}`);
   }
+
+  throw new Error(
+    `Gemini API error: ${lastError instanceof Error ? lastError.message : 'All models unavailable'}`,
+  );
 }
