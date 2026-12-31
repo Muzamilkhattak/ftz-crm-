@@ -284,47 +284,53 @@ async function runActionExtractionLLM(
   systemPrompt: string,
   userMessage: string,
 ): Promise<string | null> {
-  const useVaaya = Boolean(process.env.VAAYA_API_KEY);
-  const useOpenAI = Boolean(process.env.OPENAI_API_KEY);
-  if (!useVaaya && !useOpenAI) return null;
+  const providers = [
+    {
+      apiKey: process.env.VAAYA_API_KEY,
+      baseURL: process.env.VAAYA_BASE_URL || "https://vaaya.ai/api/llm/v1",
+      model: process.env.VAAYA_MODEL || "vaaya/free",
+    },
+    {
+      apiKey: process.env.GEMINI_API_KEY,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+      model: process.env.GEMINI_MODEL || "gemini-flash-lite-latest",
+    },
+    {
+      apiKey: process.env.OPENAI_API_KEY,
+      baseURL: undefined,
+      model: process.env.AI_MODEL || "gpt-4o-mini",
+    },
+  ].filter((p) => p.apiKey);
 
-  const client = useVaaya
-    ? new OpenAI({
-        apiKey: process.env.VAAYA_API_KEY,
-        baseURL: process.env.VAAYA_BASE_URL || "https://vaaya.ai/api/llm/v1",
-      })
-    : new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
-  const model = useVaaya
-    ? process.env.VAAYA_MODEL || "vaaya/free"
-    : process.env.AI_MODEL || "gpt-4o-mini";
-
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const completion = await Promise.race([
-      client.chat.completions.create({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userMessage },
-        ],
-        temperature: 0,
-        max_tokens: 700,
-      }),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error("Action extraction timeout")),
-          15_000,
-        );
-      }),
-    ]);
-    if (timer) clearTimeout(timer);
-    return completion.choices[0]?.message?.content ?? null;
-  } catch (err) {
-    if (timer) clearTimeout(timer);
-    console.error("Assistant action extraction failed:", err);
-    return null;
+  for (const { apiKey, baseURL, model } of providers) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const client = new OpenAI({ apiKey, baseURL, maxRetries: 0 });
+      const completion = await Promise.race([
+        client.chat.completions.create({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage },
+          ],
+          temperature: 0,
+          max_tokens: 700,
+        }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error("Action extraction timeout")),
+            15_000,
+          );
+        }),
+      ]);
+      return completion.choices[0]?.message?.content ?? null;
+    } catch (err) {
+      console.error(`Assistant action extraction failed (${model}):`, err);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
+  return null;
 }
 
 function formatPktDisplay(date: Date): string {

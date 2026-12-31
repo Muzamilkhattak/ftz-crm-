@@ -6,6 +6,8 @@ function getVaayaClient() {
   return new OpenAI({
     apiKey: process.env.VAAYA_API_KEY || '',
     baseURL: process.env.VAAYA_BASE_URL || DEFAULT_VAAYA_BASE_URL,
+    // The model list below is the retry; SDK retries only delay the backup provider.
+    maxRetries: 0,
   });
 }
 
@@ -24,6 +26,7 @@ export async function* streamVaaya(
     'openai/gpt-oss-120b:free',
     'deepseek/deepseek-v4.1-flash:free',
     'google/gemma-4-26b-a4b-it:free',
+    'openai/gpt-oss-20b:free',
   ].filter((m, idx, arr): m is string => Boolean(m) && arr.indexOf(m) === idx);
 
   let lastError: unknown;
