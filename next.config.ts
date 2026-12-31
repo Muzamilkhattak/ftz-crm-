@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "52mb",
     },
+    // The proxy buffers request bodies and cuts them off at 10 MB by default.
+    proxyClientMaxBodySize: "52mb",
   },
   async headers() {
     return [
