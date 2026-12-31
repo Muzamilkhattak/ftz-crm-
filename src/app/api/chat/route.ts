@@ -411,21 +411,32 @@ export async function POST(req: Request) {
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          if (process.env.VAAYA_API_KEY) {
-            for await (const chunk of streamVaaya(systemPrompt, enrichedMessage)) {
-              controller.enqueue(encoder.encode(chunk));
-            }
-          } else if (process.env.GEMINI_API_KEY) {
-            for await (const chunk of streamGemini(systemPrompt, enrichedMessage)) {
-              controller.enqueue(encoder.encode(chunk));
-            }
-          } else if (process.env.OPENAI_API_KEY) {
-            for await (const chunk of streamOpenAI(systemPrompt, enrichedMessage)) {
-              controller.enqueue(encoder.encode(chunk));
-            }
-          } else {
+          // Try every configured provider in turn, so one outage does not stop the chat.
+          const providers = [
+            { key: process.env.VAAYA_API_KEY, stream: streamVaaya },
+            { key: process.env.GEMINI_API_KEY, stream: streamGemini },
+            { key: process.env.OPENAI_API_KEY, stream: streamOpenAI },
+          ].filter((p) => p.key);
+          if (providers.length === 0) {
             throw new Error("No external AI key configured");
           }
+          let answered = false;
+          let lastError: unknown;
+          for (const provider of providers) {
+            try {
+              for await (const chunk of provider.stream(systemPrompt, enrichedMessage)) {
+                answered = true;
+                controller.enqueue(encoder.encode(chunk));
+              }
+              if (answered) break;
+            } catch (error) {
+              // A half-sent answer cannot be restarted with another provider.
+              if (answered) throw error;
+              lastError = error;
+              console.error("AI provider failed, trying next:", error);
+            }
+          }
+          if (!answered) throw lastError ?? new Error("Empty AI response");
           controller.close();
         } catch (error: unknown) {
           const errMsg = error instanceof Error ? error.message : String(error);
@@ -446,7 +457,9 @@ export async function POST(req: Request) {
             attachments.length > 0
               ? `\n\n📎 Attached file(s): ${attachments.map((f) => f.name).join(", ")}`
               : "";
-          const words = `${fallbackResponse}${suffix}`.split(/(\s+)/);
+          const notice =
+            "⚠️ AI service is temporarily unavailable, so this is a basic answer from CRM data. Please try again in a few minutes.\n\n";
+          const words = `${notice}${fallbackResponse}${suffix}`.split(/(\s+)/);
           for (const word of words) {
             controller.enqueue(encoder.encode(word));
           }
