@@ -79,8 +79,10 @@ export function AnnouncementPopup() {
       void loadActive();
     };
     window.addEventListener("crm:announcement-updated", onUpdate);
+    window.addEventListener("crm:data-updated", onUpdate);
     return () => {
       window.removeEventListener("crm:announcement-updated", onUpdate);
+      window.removeEventListener("crm:data-updated", onUpdate);
     };
   }, [loadActive]);
 

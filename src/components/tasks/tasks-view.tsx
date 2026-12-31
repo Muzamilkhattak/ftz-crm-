@@ -200,6 +200,12 @@ export function TasksView({
   initialView?: ViewMode;
 }) {
   const [tasks, setTasks] = useState<TaskSummary[]>(initialTasks);
+  // Take over fresh server data after a live refresh.
+  const [seenTasks, setSeenTasks] = useState(initialTasks);
+  if (seenTasks !== initialTasks) {
+    setSeenTasks(initialTasks);
+    setTasks(initialTasks);
+  }
   const [view, setView] = useState<ViewMode>(initialView);
   const [statusFilter, setStatusFilter] = useState<TaskStatus | "ALL">("ALL");
   const [groupBy, setGroupBy] = useState<GroupByMode>("none");

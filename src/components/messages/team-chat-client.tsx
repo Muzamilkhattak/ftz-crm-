@@ -37,6 +37,12 @@ export function TeamChatClient({
   initialSelectedId: string | null;
 }) {
   const [members, setMembers] = useState<ChatMember[]>(initialMembers);
+  // Take over fresh server data after a live refresh.
+  const [seenMembers, setSeenMembers] = useState(initialMembers);
+  if (seenMembers !== initialMembers) {
+    setSeenMembers(initialMembers);
+    setMembers(initialMembers);
+  }
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId ?? initialMembers[0]?.id ?? null,
   );
