@@ -28,9 +28,15 @@ export async function saveUploadedFile({
     const blob = await put(pathname, buffer, {
       access: "public",
       contentType: contentType || "application/octet-stream",
-      addRandomSuffix: false,
+      addRandomSuffix: true,
     });
     return blob.url;
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error(
+      "File storage is not configured on Vercel. Please ensure BLOB_READ_WRITE_TOKEN is added in Vercel Environment Variables and redeploy.",
+    );
   }
 
   const uploadDir = localSubdir
