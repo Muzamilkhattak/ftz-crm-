@@ -257,17 +257,20 @@ export function AppShell({
         )}
       >
         {/* Logo/Brand Header - Fixed */}
-        <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-slate-700/50 px-5">
+        <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-slate-700/50 px-4">
           {!collapsed && (
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 shadow-lg">
-                <FaBriefcase className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-white">FTZ Agency</h1>
-                <p className="text-xs text-slate-400">CRM System</p>
-              </div>
-            </div>
+            <Link
+              href="/dashboard"
+              className="flex h-12 min-w-0 flex-1 items-center"
+              aria-label="FTZ Digital CRM Home"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ftz-digital-logo.jpg"
+                alt="FTZ Digital"
+                className="h-11 w-auto max-w-[180px] rounded-lg object-contain"
+              />
+            </Link>
           )}
           <button
             type="button"
