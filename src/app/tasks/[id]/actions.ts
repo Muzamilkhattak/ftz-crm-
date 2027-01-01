@@ -1,8 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/server/db";
@@ -65,23 +64,28 @@ export async function submitTaskAction(formData: FormData) {
   const uploadedFiles: {
     name: string;
     key: string;
+    url: string;
     mimeType: string;
     sizeBytes: number;
   }[] = [];
 
   if (submissionFiles.length > 0) {
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "tasks", taskId);
-    await mkdir(uploadDir, { recursive: true });
     for (const file of submissionFiles) {
       const mimeType = file.type || "application/octet-stream";
       validateUploadMeta(mimeType, file.size);
       const ext = sanitizeUploadExtension(file.name, mimeType);
       const safeKey = `${randomUUID()}${ext}`;
       const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(path.join(uploadDir, safeKey), buffer);
+      const url = await saveUploadedFile({
+        key: safeKey,
+        buffer,
+        contentType: mimeType,
+        localSubdir: `tasks/${taskId}`,
+      });
       uploadedFiles.push({
         name: file.name,
         key: safeKey,
+        url,
         mimeType,
         sizeBytes: file.size,
       });
@@ -169,7 +173,7 @@ export async function submitTaskAction(formData: FormData) {
           taskId,
           name: uploadedMeta.name,
           folder: "media",
-          externalUrl: `/uploads/tasks/${taskId}/${uploadedMeta.key}`,
+          externalUrl: uploadedMeta.url,
           visibility: "TEAM",
         },
       });
@@ -600,10 +604,13 @@ export async function uploadTaskAttachmentAction(formData: FormData) {
 
   const ext = sanitizeUploadExtension(file.name, mimeType);
   const safeKey = `${randomUUID()}${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "tasks", taskId);
-  await mkdir(uploadDir, { recursive: true });
   const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(uploadDir, safeKey), buffer);
+  const fileUrl = await saveUploadedFile({
+    key: safeKey,
+    buffer,
+    contentType: mimeType,
+    localSubdir: `tasks/${taskId}`,
+  });
 
   await db.$transaction(async (tx) => {
     const doc = await tx.document.create({
@@ -611,7 +618,7 @@ export async function uploadTaskAttachmentAction(formData: FormData) {
         taskId,
         name: file.name,
         folder: "docs",
-        externalUrl: `/uploads/tasks/${taskId}/${safeKey}`,
+        externalUrl: fileUrl,
         visibility: "TEAM",
       },
     });

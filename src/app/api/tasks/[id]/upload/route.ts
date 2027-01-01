@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/server/db";
@@ -75,9 +74,6 @@ export async function POST(
       return NextResponse.json({ error: "No files selected" }, { status: 400 });
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "tasks", taskId);
-    await mkdir(uploadDir, { recursive: true });
-
     const uploaded: { id: string; name: string; url: string }[] = [];
     for (const file of files) {
       const mimeType = file.type || "application/octet-stream";
@@ -85,9 +81,12 @@ export async function POST(
       const ext = sanitizeUploadExtension(file.name, mimeType);
       const safeKey = `${randomUUID()}${ext}`;
       const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(path.join(uploadDir, safeKey), buffer);
-
-      const url = `/uploads/tasks/${taskId}/${safeKey}`;
+      const url = await saveUploadedFile({
+        key: safeKey,
+        buffer,
+        contentType: mimeType,
+        localSubdir: `tasks/${taskId}`,
+      });
       const doc = await db.$transaction(async (tx) => {
         const created = await tx.document.create({
           data: {

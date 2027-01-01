@@ -1,8 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { revalidatePath } from "next/cache";
 import { db } from "@/server/db";
 import {
@@ -36,12 +35,13 @@ export async function uploadDocumentAction(formData: FormData) {
 
   const ext = sanitizeUploadExtension(file.name, mimeType);
   const safeKey = `${randomUUID()}${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "documents");
-  await mkdir(uploadDir, { recursive: true });
   const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(uploadDir, safeKey), buffer);
-
-  const publicUrl = `/uploads/documents/${safeKey}`;
+  const publicUrl = await saveUploadedFile({
+    key: safeKey,
+    buffer,
+    contentType: mimeType,
+    localSubdir: "documents",
+  });
 
   await db.$transaction(async (tx) => {
     const doc = await tx.document.create({

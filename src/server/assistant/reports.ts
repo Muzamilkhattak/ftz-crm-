@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { db } from "@/server/db";
 import type { Role } from "@/server/permissions";
 
@@ -723,12 +722,13 @@ export async function saveGeneratedDoc(params: {
   visibility?: "TEAM" | "MANAGEMENT";
 }): Promise<{ docId: string; url: string }> {
   const safeKey = `${randomUUID()}.html`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "reports");
-  await mkdir(uploadDir, { recursive: true });
   const buffer = Buffer.from(params.html, "utf8");
-  await writeFile(path.join(uploadDir, safeKey), buffer);
-
-  const url = `/uploads/reports/${safeKey}`;
+  const url = await saveUploadedFile({
+    key: safeKey,
+    buffer,
+    contentType: "text/html; charset=utf-8",
+    localSubdir: "reports",
+  });
 
   const doc = await db.$transaction(async (tx) => {
     const created = await tx.document.create({

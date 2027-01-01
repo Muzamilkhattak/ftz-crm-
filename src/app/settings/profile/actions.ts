@@ -1,8 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { revalidatePath } from "next/cache";
 import { db } from "@/server/db";
 import { assertAllowed, canManageUsers, type Role } from "@/server/permissions";
@@ -24,12 +24,13 @@ async function saveAvatarFile(userId: string, file: FormDataEntryValue | null) {
   }
 
   const fileName = `${userId}-${randomUUID()}${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "avatars");
-  await mkdir(uploadDir, { recursive: true });
   const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(uploadDir, fileName), buffer);
-
-  return `/uploads/avatars/${fileName}`;
+  return saveUploadedFile({
+    key: fileName,
+    buffer,
+    contentType: file.type || "image/png",
+    localSubdir: "avatars",
+  });
 }
 
 export async function uploadProfilePictureAction(formData: FormData) {

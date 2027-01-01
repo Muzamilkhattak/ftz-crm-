@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { z } from "zod";
 import { auth } from '@/lib/auth';
 import { db } from "@/server/db";
@@ -314,9 +313,6 @@ export async function POST(req: Request) {
   const fileTextSnippets: string[] = [];
 
   if (uploadedRawFiles.length > 0) {
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "assistant");
-    await mkdir(uploadDir, { recursive: true });
-
     try {
       for (const file of uploadedRawFiles) {
         const mimeType = file.type || "application/octet-stream";
@@ -324,14 +320,19 @@ export async function POST(req: Request) {
         const ext = sanitizeUploadExtension(file.name, mimeType);
         const safeKey = `${randomUUID()}${ext}`;
         const buffer = Buffer.from(await file.arrayBuffer());
-        await writeFile(path.join(uploadDir, safeKey), buffer);
+        const fileUrl = await saveUploadedFile({
+          key: safeKey,
+          buffer,
+          contentType: mimeType,
+          localSubdir: "assistant",
+        });
 
         attachments.push({
           name: file.name,
           storageKey: safeKey,
           mimeType,
           sizeBytes: file.size,
-          url: `/uploads/assistant/${safeKey}`,
+          url: fileUrl,
         });
 
         if (mimeType === "text/plain" || mimeType === "text/csv") {

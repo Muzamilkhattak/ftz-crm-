@@ -1,8 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -34,11 +34,13 @@ async function saveLogoFile(logoFile: FormDataEntryValue | null): Promise<string
     throw new Error("Logo must be PNG, JPG, or WEBP");
   }
   const fileName = `${randomUUID()}${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "clients");
-  await mkdir(uploadDir, { recursive: true });
   const buffer = Buffer.from(await logoFile.arrayBuffer());
-  await writeFile(path.join(uploadDir, fileName), buffer);
-  return `/uploads/clients/${fileName}`;
+  return saveUploadedFile({
+    key: fileName,
+    buffer,
+    contentType: logoFile.type || "image/png",
+    localSubdir: "clients",
+  });
 }
 
 export async function addClientAction(formData: FormData) {
@@ -259,19 +261,13 @@ export async function uploadClientFolderFileAction(formData: FormData) {
 
   const ext = sanitizeUploadExtension(file.name, mimeType);
   const safeKey = `${randomUUID()}${ext}`;
-  const uploadDir = path.join(
-    process.cwd(),
-    "public",
-    "uploads",
-    "clients",
-    clientId,
-    folder,
-  );
-  await mkdir(uploadDir, { recursive: true });
   const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(uploadDir, safeKey), buffer);
-
-  const publicUrl = `/uploads/clients/${clientId}/${folder}/${safeKey}`;
+  const publicUrl = await saveUploadedFile({
+    key: safeKey,
+    buffer,
+    contentType: mimeType,
+    localSubdir: `clients/${clientId}/${folder}`,
+  });
 
   await db.$transaction(async (tx) => {
     const doc = await tx.document.create({

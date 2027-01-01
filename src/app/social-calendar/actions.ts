@@ -1,8 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
@@ -138,11 +137,13 @@ export async function scheduleSocialPostAction(formData: FormData) {
     mediaKey = `${randomUUID()}${ext}`;
     mediaName = mediaFile.name;
     mediaSize = mediaFile.size;
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "social");
-    await mkdir(uploadDir, { recursive: true });
     const buffer = Buffer.from(await mediaFile.arrayBuffer());
-    await writeFile(path.join(uploadDir, mediaKey), buffer);
-    mediaUrl = `/uploads/social/${mediaKey}`;
+    mediaUrl = await saveUploadedFile({
+      key: mediaKey,
+      buffer,
+      contentType: mediaMime,
+      localSubdir: "social",
+    });
   }
 
   await db.$transaction(async (tx) => {

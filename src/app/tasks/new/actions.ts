@@ -1,8 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { saveUploadedFile } from "@/server/documents/storage";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Priority, TaskType } from "@/generated/prisma/client";
@@ -66,23 +65,28 @@ export async function createTaskAction(formData: FormData) {
   const savedFiles: {
     name: string;
     key: string;
+    url: string;
     mimeType: string;
     sizeBytes: number;
   }[] = [];
 
   if (rawFiles.length > 0) {
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "tasks");
-    await mkdir(uploadDir, { recursive: true });
     for (const file of rawFiles) {
       const mimeType = file.type || "application/octet-stream";
       validateUploadMeta(mimeType, file.size);
       const ext = sanitizeUploadExtension(file.name, mimeType);
       const safeKey = `${randomUUID()}${ext}`;
       const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(path.join(uploadDir, safeKey), buffer);
+      const url = await saveUploadedFile({
+        key: safeKey,
+        buffer,
+        contentType: mimeType,
+        localSubdir: "tasks",
+      });
       savedFiles.push({
         name: file.name,
         key: safeKey,
+        url,
         mimeType,
         sizeBytes: file.size,
       });
@@ -117,7 +121,7 @@ export async function createTaskAction(formData: FormData) {
           taskId: task.id,
           name: f.name,
           folder,
-          externalUrl: `/uploads/tasks/${f.key}`,
+          externalUrl: f.url,
           visibility: "TEAM",
         },
       });
