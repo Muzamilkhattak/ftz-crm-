@@ -98,64 +98,66 @@ export function DashboardView({
       </div>
 
       {/* Metrics Cards */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Revenue"
-          value={metrics.revenue?.value}
-          change={
-            metrics.revenue?.change
-              ? {
-                  value: metrics.revenue.change,
-                  isPositive: !metrics.revenue.change.startsWith("-"),
-                }
-              : undefined
-          }
-          icon={FaDollarSign}
-          iconBg="bg-blue-100 dark:bg-blue-900/50"
-        />
-        <MetricCard
-          title="Deals Won"
-          value={metrics.dealsWon?.value}
-          change={
-            metrics.dealsWon?.change
-              ? {
-                  value: metrics.dealsWon.change,
-                  isPositive: !metrics.dealsWon.change.startsWith("-"),
-                }
-              : undefined
-          }
-          icon={FaBullseye}
-          iconBg="bg-purple-100 dark:bg-purple-900/50"
-        />
-        <MetricCard
-          title="New Clients"
-          value={metrics.newClients?.value}
-          change={
-            metrics.newClients?.change
-              ? {
-                  value: metrics.newClients.change,
-                  isPositive: !metrics.newClients.change.startsWith("-"),
-                }
-              : undefined
-          }
-          icon={FaUsers}
-          iconBg="bg-green-100 dark:bg-green-900/50"
-        />
-        <MetricCard
-          title="Win Rate"
-          value={metrics.winRate?.value}
-          change={
-            metrics.winRate?.change
-              ? {
-                  value: metrics.winRate.change,
-                  isPositive: !metrics.winRate.change.startsWith("-"),
-                }
-              : undefined
-          }
-          icon={FaArrowTrendUp}
-          iconBg="bg-orange-100 dark:bg-orange-900/50"
-        />
-      </div>
+      {role !== "member" && (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <MetricCard
+            title="Revenue"
+            value={metrics.revenue?.value}
+            change={
+              metrics.revenue?.change
+                ? {
+                    value: metrics.revenue.change,
+                    isPositive: !metrics.revenue.change.startsWith("-"),
+                  }
+                : undefined
+            }
+            icon={FaDollarSign}
+            iconBg="bg-blue-100 dark:bg-blue-900/50"
+          />
+          <MetricCard
+            title="Deals Won"
+            value={metrics.dealsWon?.value}
+            change={
+              metrics.dealsWon?.change
+                ? {
+                    value: metrics.dealsWon.change,
+                    isPositive: !metrics.dealsWon.change.startsWith("-"),
+                  }
+                : undefined
+            }
+            icon={FaBullseye}
+            iconBg="bg-purple-100 dark:bg-purple-900/50"
+          />
+          <MetricCard
+            title="New Clients"
+            value={metrics.newClients?.value}
+            change={
+              metrics.newClients?.change
+                ? {
+                    value: metrics.newClients.change,
+                    isPositive: !metrics.newClients.change.startsWith("-"),
+                  }
+                : undefined
+            }
+            icon={FaUsers}
+            iconBg="bg-green-100 dark:bg-green-900/50"
+          />
+          <MetricCard
+            title="Win Rate"
+            value={metrics.winRate?.value}
+            change={
+              metrics.winRate?.change
+                ? {
+                    value: metrics.winRate.change,
+                    isPositive: !metrics.winRate.change.startsWith("-"),
+                  }
+                : undefined
+            }
+            icon={FaArrowTrendUp}
+            iconBg="bg-orange-100 dark:bg-orange-900/50"
+          />
+        </div>
+      )}
 
       {/* Charts Row */}
       <div className="grid gap-6 lg:grid-cols-2">
